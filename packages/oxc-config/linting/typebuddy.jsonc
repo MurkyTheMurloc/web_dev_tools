@@ -1,5 +1,7 @@
 {
     "rules": {
+        "typebuddy/no-double-type-assertion": "error",
+        "typebuddy/no-ignored-result": "error",
         "typebuddy/no-useless-undefined": "error",
         "typebuddy/prefer-guards": "error",
         "typebuddy/prefer-maybe-promise": "error",
