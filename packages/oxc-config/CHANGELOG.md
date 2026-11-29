@@ -1,5 +1,13 @@
 # @murky-web/oxc-config
 
+## 0.5.0
+
+### Minor Changes
+
+- baaa8a4: Enable `typebuddy/no-double-type-assertion` and
+  `typebuddy/no-ignored-result` in the shared typebuddy lint preset and bump
+  `@murky-web/typebuddy` to `^3.3.0`.
+
 ## 0.4.0
 
 ### Minor Changes
