@@ -2032,6 +2032,32 @@ export const clock = () => {
         name: "a lowercase component with JSX in a nested return",
         report: "`setInterval` in the component body runs during setup",
         ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `import { createStore } from "solid-js";
+
+export const Table = (props: { sort: "asc" | "desc" }) => {
+    const [store] = createStore({
+        handlers: { asc: () => "up", desc: () => "down" }
+    });
+    return <p>{store.handlers[props.sort]()}</p>;
+};
+`,
+        name: "a computed member call",
+        report: null,
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `import { createStore } from "solid-js";
+
+export const Todos = () => {
+    const [todos] = createStore<{ items?: string[] }>({ items: [] });
+    return <button onClick={() => todos.items!.push("x")}>add</button>;
+};
+`,
+        name: "a mutation through a non-null assertion",
+        report: "Fix: mutate the draft inside the setter",
+        ruleId: "no-store-mutation-outside-setter"
     })
 ]);
 

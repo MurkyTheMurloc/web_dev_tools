@@ -5,7 +5,11 @@
 // a dev warning, so lint is the only guard. Draft mutations inside the setter go
 // through the draft parameter, another variable, and never resolve to the store.
 import { findVariable } from "../compat.mjs";
-import { isLocalFunction, trackImports } from "../utils.mjs";
+import {
+    ignoreTransparentWrappers,
+    isLocalFunction,
+    trackImports
+} from "../utils.mjs";
 
 // Array methods that mutate their receiver in place.
 const MUTATING_METHODS = new Set([
@@ -79,10 +83,14 @@ export const noStoreMutationOutsideSetterRule = {
             return null;
         }
 
-        function checkMutation(member, reportNode) {
-            let base = member;
+        function checkMutation(mutated, reportNode) {
+            let base = ignoreTransparentWrappers(mutated);
+            if (base.type !== "MemberExpression") {
+                return;
+            }
+            // `store.items!.push(x)`, `(store as Todos).count = 1`
             while (base.type === "MemberExpression") {
-                base = base.object;
+                base = ignoreTransparentWrappers(base.object);
             }
             if (base.type !== "Identifier") {
                 return;
@@ -104,26 +112,20 @@ export const noStoreMutationOutsideSetterRule = {
         return {
             ImportDeclaration: handleImportDeclaration,
             AssignmentExpression(node) {
-                if (node.left.type === "MemberExpression") {
-                    checkMutation(node.left, node);
-                }
+                checkMutation(node.left, node);
             },
             UpdateExpression(node) {
-                if (node.argument.type === "MemberExpression") {
-                    checkMutation(node.argument, node);
-                }
+                checkMutation(node.argument, node);
             },
             UnaryExpression(node) {
-                if (
-                    node.operator === "delete" &&
-                    node.argument.type === "MemberExpression"
-                ) {
+                if (node.operator === "delete") {
                     checkMutation(node.argument, node);
                 }
             },
             CallExpression(node) {
                 if (
                     node.callee.type === "MemberExpression" &&
+                    !node.callee.computed &&
                     node.callee.property.type === "Identifier" &&
                     MUTATING_METHODS.has(node.callee.property.name)
                 ) {
