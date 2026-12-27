@@ -44,6 +44,10 @@ Aktuell sind enthalten:
   teilen sich alle Requests diesen Zustand) und
   `solid/no-write-in-pure-computation` (meldet Setter in `createMemo`, in der
   Compute-Phase von `createEffect` und im Component-Body)
+- aus eslint-plugin-solid 0.20.1: `solid/no-boolean-enumerated-attribute`
+  (meldet `draggable={false}`, `aria-expanded={false}` und andere boolesche
+  Werte an Attributen, die String-Tokens erwarten: Solid entfernt das Attribut
+  bei `false`, statt `"false"` zu schreiben)
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)

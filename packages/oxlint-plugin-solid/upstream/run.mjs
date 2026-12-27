@@ -38,6 +38,7 @@ export const RULE_PAIRS = {
     "jsx-no-script-url": "jsx-no-script-url",
     "jsx-no-undef": "jsx-no-undef",
     "no-array-handlers": "no-array-handlers",
+    "no-boolean-enumerated-attribute": "no-boolean-enumerated-attribute",
     "no-destructure": "no-destructure",
     "no-innerhtml": "no-innerhtml",
     "no-module-scope-reactive-primitive": "no-module-scope-reactive-primitive",

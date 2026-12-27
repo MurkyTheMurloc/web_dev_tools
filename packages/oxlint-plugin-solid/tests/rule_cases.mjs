@@ -10,6 +10,7 @@ const expectedRuleIds = Object.freeze([
     "jsx-no-undef",
     "jsx-uses-vars",
     "no-array-handlers",
+    "no-boolean-enumerated-attribute",
     "no-cleanup-in-effect-apply",
     "no-destructure",
     "no-innerhtml",
@@ -521,6 +522,47 @@ export const View = () => {
         message:
             "`label` is read but never assigned, so it is always `undefined`. Fix: assign it before it is read, or, if it should hold an element, pass it as `ref={label}`.",
         ruleId: "no-unassigned-vars"
+    }),
+    Object.freeze({
+        code: `export const View = () => {
+    return <div draggable={false} />;
+};
+`,
+        rules: { "solid/no-boolean-enumerated-attribute": "error" },
+        message:
+            '`draggable` is an enumerated attribute, not a boolean one: a boolean false removes the attribute, which behaves as "auto", not "false". Fix: `draggable="false"`.',
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        // Not in upstream: a ternary between booleans is boolean, too.
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [open] = createSignal(false);
+    return <button aria-expanded={open() ? true : false} />;
+};
+`,
+        rules: { "solid/no-boolean-enumerated-attribute": "error" },
+        message:
+            'Fix: map the expression to its string tokens, `aria-expanded={(open() ? true : false) ? "true" : "false"}`.',
+        ruleId: "no-boolean-enumerated-attribute"
+    })
+]);
+
+// Code a rule must leave alone; `rules` turns the rule on where oxc-config
+// does not.
+const ruleSilentCases = Object.freeze([
+    Object.freeze({
+        name: "string tokens and a dynamic value",
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [mode] = createSignal<"true" | "false">("true");
+    return <div draggable={mode()} aria-disabled={false} spellcheck />;
+};
+`,
+        rules: { "solid/no-boolean-enumerated-attribute": "error" },
+        ruleId: "no-boolean-enumerated-attribute"
     })
 ]);
 
@@ -1330,5 +1372,6 @@ export {
     refFixCases,
     refSilentCases,
     ruleCases,
+    ruleSilentCases,
     unassignedReportingCases
 };

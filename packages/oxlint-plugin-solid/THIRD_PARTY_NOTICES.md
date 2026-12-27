@@ -20,6 +20,7 @@ are covered by its licence:
   `reactivity`, `self-closing-comp`, `style-prop`, `validate-jsx-nesting`
   (`src/rules/`)
 - `prefer-class-object`, derived from the upstream rule `prefer-classlist`
+- the 0.20.1 rules `no-boolean-enumerated-attribute` (`src/rules/`)
 - the helpers in `src/utils.mjs` and `src/compat.mjs`
 
 The rules `no-owned-primitives-in-ref`, `no-server-import-in-client`,

@@ -33,6 +33,7 @@ import {
     refFixCases,
     refSilentCases,
     ruleCases,
+    ruleSilentCases,
     unassignedReportingCases
 } from "./rule_cases.mjs";
 
@@ -156,6 +157,18 @@ function registerRuleDiagnosticsTests() {
             if (ruleCase.message !== undefined) {
                 expect(result.output).toContain(ruleCase.message);
             }
+        });
+    });
+}
+
+function registerRuleSilentTests() {
+    ruleSilentCases.forEach((silentCase) => {
+        test(`${silentCase.ruleId}: leaves ${silentCase.name} alone`, async () => {
+            const result = await harness.lint(silentCase.code, {
+                rules: silentCase.rules
+            });
+
+            expect(result.output).not.toContain(`solid(${silentCase.ruleId})`);
         });
     });
 }
@@ -442,6 +455,7 @@ describe("oxlint-plugin-solid", () => {
     });
 
     registerRuleDiagnosticsTests();
+    registerRuleSilentTests();
     registerPreferDestructuringSilentTest();
     registerFilenameTests();
     registerFunctionSizeTests();
