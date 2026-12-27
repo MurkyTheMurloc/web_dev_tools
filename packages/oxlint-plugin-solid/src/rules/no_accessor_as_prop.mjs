@@ -10,11 +10,9 @@ function isOnPrefixed(name) {
     return name.length > 2 && name.startsWith("on");
 }
 
-/**
- * Port of eslint-plugin-solid's `no-accessor-as-prop` (0.20.1): an uncalled
- * accessor or any other function as a value attribute of a DOM element (`<div
- * title={count} />`) renders as the function's source text.
- */
+// Port of eslint-plugin-solid's `no-accessor-as-prop` (0.20.1): an uncalled
+// accessor or any other function as a value attribute of a DOM element,
+// `<div title={count} />`, renders as the function's source text.
 export const noAccessorAsPropRule = {
     meta: {
         docs: {

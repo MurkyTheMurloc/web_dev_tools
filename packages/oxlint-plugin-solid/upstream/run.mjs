@@ -45,6 +45,7 @@ export const RULE_PAIRS = {
     "no-proxy-apis": "no-proxy-apis",
     "no-react-deps": "no-react-deps",
     "no-react-specific-props": "no-react-specific-props",
+    "no-restated-default-options": "no-restated-default-options",
     "no-single-arg-create-effect": "no-single-arg-create-effect",
     "no-unassigned-vars": "no-unassigned-vars",
     "no-unknown-namespaces": "no-unknown-namespaces",

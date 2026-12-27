@@ -49,6 +49,10 @@ Aktuell sind enthalten:
   eine andere Funktion als Wert-Attribut eines DOM-Elements
   (`<div title={count} />` rendert den Quelltext der Funktion); Vorschlag
   `title={count()}`. `ref`, `children` und `on*` bleiben erlaubt.
+- `solid/no-restated-default-options` aus eslint-plugin-solid 0.20.1: meldet
+  `keyed`, wenn es nur den Default wiederholt (`<For keyed>`,
+  `<Show keyed={false}>`, `<Match keyed={false}>`), und entfernt es per `--fix`.
+  Eine lokale Komponente gleichen Namens bleibt unberuehrt.
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)

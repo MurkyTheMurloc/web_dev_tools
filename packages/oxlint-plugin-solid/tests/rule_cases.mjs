@@ -20,6 +20,7 @@ const expectedRuleIds = Object.freeze([
     "no-proxy-apis",
     "no-react-deps",
     "no-react-specific-props",
+    "no-restated-default-options",
     "no-server-import-in-client",
     "no-setter-in-effect",
     "no-single-arg-create-effect",
@@ -1390,6 +1391,55 @@ export const View = () => {
         name: "handlers, refs and called accessors",
         report: null,
         ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `import { Show as When } from "solid-js";
+
+declare const user: () => string | undefined;
+
+export const View = () => {
+    return (
+        <When when={user()} keyed={false}>
+            <p />
+        </When>
+    );
+};
+`,
+        fix: "<When when={user()} >",
+        name: "an aliased Show with keyed={false}",
+        report: "`keyed={false}` is already the default for `<When>`. Fix: remove it.",
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { For } from "solid-js";
+
+declare const items: () => string[];
+
+export const View = () => {
+    return (
+        <For each={items()} keyed={false}>
+            {(item) => <p>{item()}</p>}
+        </For>
+    );
+};
+`,
+        name: "a non-default keyed",
+        report: null,
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { Show } from "solid-js";
+
+declare const user: () => string | undefined;
+
+export const View = () => {
+    const Show = (props: { keyed?: boolean; when: unknown }) => <p>{String(props.when)}</p>;
+    return <Show when={user()} keyed={false} />;
+};
+`,
+        name: "a local component that shadows Solid's import",
+        report: null,
+        ruleId: "no-restated-default-options"
     })
 ]);
 

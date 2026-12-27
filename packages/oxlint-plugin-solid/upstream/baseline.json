@@ -138,6 +138,12 @@
         "missed": [],
         "parseError": []
     },
+    "no-restated-default-options": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "no-single-arg-create-effect": {
         "falsePositive": [],
         "fix": [],

@@ -19,6 +19,7 @@ import noOwnedPrimitivesInRefRule from "./rules/no_owned_primitives_in_ref.mjs";
 import noProxyApisRule from "./rules/no_proxy_apis.mjs";
 import noReactDepsRule from "./rules/no_react_deps.mjs";
 import { noReactSpecificPropsRule } from "./rules/no_react_specific_props.mjs";
+import { noRestatedDefaultOptionsRule } from "./rules/no_restated_default_options.mjs";
 import { noServerImportInClientRule } from "./rules/no_server_import_in_client.mjs";
 import noSetterInEffectRule from "./rules/no_setter_in_effect.mjs";
 import noSingleArgCreateEffectRule from "./rules/no_single_arg_create_effect.mjs";
@@ -68,6 +69,7 @@ const extendedPlugin = {
         "no-proxy-apis": noProxyApisRule,
         "no-react-deps": noReactDepsRule,
         "no-react-specific-props": noReactSpecificPropsRule,
+        "no-restated-default-options": noRestatedDefaultOptionsRule,
         "no-setter-in-effect": noSetterInEffectRule,
         "no-server-import-in-client": noServerImportInClientRule,
         "no-single-arg-create-effect": noSingleArgCreateEffectRule,
