@@ -33,6 +33,7 @@ import {
     refFixCases,
     refSilentCases,
     ruleCases,
+    silentRuleCases,
     unassignedReportingCases
 } from "./rule_cases.mjs";
 
@@ -130,6 +131,18 @@ function registerPreferArrowDiagnosticTests() {
 
             expect(result.exitCode).toBeGreaterThan(0);
             expect(result.output).toContain("solid(prefer-arrow-components)");
+        });
+    });
+}
+
+function registerSilentRuleTests() {
+    silentRuleCases.forEach((silentCase) => {
+        test(`${silentCase.ruleId}: leaves ${silentCase.name} alone`, async () => {
+            const result = await harness.lint(silentCase.code, {
+                rules: { [`solid/${silentCase.ruleId}`]: "error" }
+            });
+
+            expect(result.output).not.toContain(`solid(${silentCase.ruleId})`);
         });
     });
 }
@@ -442,6 +455,7 @@ describe("oxlint-plugin-solid", () => {
     });
 
     registerRuleDiagnosticsTests();
+    registerSilentRuleTests();
     registerPreferDestructuringSilentTest();
     registerFilenameTests();
     registerFunctionSizeTests();

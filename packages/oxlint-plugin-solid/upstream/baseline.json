@@ -138,6 +138,12 @@
         "missed": [],
         "parseError": []
     },
+    "no-store-mutation-outside-setter": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "no-unassigned-vars": {
         "falsePositive": [],
         "fix": [],

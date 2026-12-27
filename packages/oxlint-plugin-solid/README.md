@@ -44,6 +44,11 @@ Aktuell sind enthalten:
   teilen sich alle Requests diesen Zustand) und
   `solid/no-write-in-pure-computation` (meldet Setter in `createMemo`, in der
   Compute-Phase von `createEffect` und im Component-Body)
+- aus eslint-plugin-solid 0.20.1 ausserdem
+  `solid/no-store-mutation-outside-setter` (meldet Schreibzugriffe auf den
+  Read-Proxy eines Stores oder einer Projection, `store.count++`,
+  `store.items.push(x)`: Solid verwirft sie ohne Fehler; Aenderungen gehen nur
+  ueber den Draft im Setter)
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)

@@ -22,6 +22,7 @@ const expectedRuleIds = Object.freeze([
     "no-server-import-in-client",
     "no-setter-in-effect",
     "no-single-arg-create-effect",
+    "no-store-mutation-outside-setter",
     "no-unassigned-vars",
     "no-unknown-namespaces",
     "no-untracked-effect-read",
@@ -521,6 +522,96 @@ export const View = () => {
         message:
             "`label` is read but never assigned, so it is always `undefined`. Fix: assign it before it is read, or, if it should hold an element, pass it as `ref={label}`.",
         ruleId: "no-unassigned-vars"
+    }),
+    // The rules below are not in oxc-config's solid.jsonc yet; each case
+    // turns its rule on.
+    Object.freeze({
+        code: `import { createStore } from "solid-js";
+
+export const Counter = () => {
+    const [store] = createStore({ count: 0 });
+    return <button onClick={() => store.count++}>{store.count}</button>;
+};
+`,
+        rules: { "solid/no-store-mutation-outside-setter": "error" },
+        message:
+            "Fix: mutate the draft inside the setter, `setStore((draft) => { … })`",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    // Solid 2.0's createOptimisticStore hands out the same read proxy;
+    // upstream only knows createStore.
+    Object.freeze({
+        code: `import { createOptimisticStore } from "solid-js";
+
+export const Todos = () => {
+    const [todos, setTodos] = createOptimisticStore({ items: [] as string[] });
+    const add = (item: string) => todos.items.push(item);
+    return <button onClick={() => add("x")}>{todos.items.length}</button>;
+};
+`,
+        rules: { "solid/no-store-mutation-outside-setter": "error" },
+        message: "Fix: mutate the draft inside the setter, `setTodos(",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `import { createProjection } from "solid-js";
+
+export const List = (props: { id: string }) => {
+    const selected = createProjection<Record<string, boolean>>((draft) => {
+        draft[props.id] = true;
+    }, {});
+    const clear = () => {
+        delete selected[props.id];
+    };
+    return <button onClick={clear}>{String(selected[props.id])}</button>;
+};
+`,
+        rules: { "solid/no-store-mutation-outside-setter": "error" },
+        message: "Fix: write the value inside the projection function",
+        ruleId: "no-store-mutation-outside-setter"
+    })
+]);
+
+// Code a rule must leave alone; `ruleId` is turned on for the case.
+const silentRuleCases = Object.freeze([
+    Object.freeze({
+        name: "a draft mutation inside the store setter",
+        code: `import { createStore } from "solid-js";
+
+export const Counter = () => {
+    const [store, setStore] = createStore({ count: 0 });
+    return (
+        <button
+            onClick={() =>
+                setStore((draft) => {
+                    draft.count++;
+                })
+            }
+        >
+            {store.count}
+        </button>
+    );
+};
+`,
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        name: "a local createStore that shadows Solid's import",
+        code: `import { createStore } from "solid-js";
+
+const plainTuple = <T,>(value: T): [T] => [value];
+
+export const Counter = () => {
+    const [store] = createStore({ count: 0 });
+    const bump = (createStore: typeof plainTuple) => {
+        const [plain] = createStore({ count: 0 });
+        plain.count++;
+        return plain.count;
+    };
+    return <p>{store.count + bump(plainTuple)}</p>;
+};
+`,
+        ruleId: "no-store-mutation-outside-setter"
     })
 ]);
 
@@ -1330,5 +1421,6 @@ export {
     refFixCases,
     refSilentCases,
     ruleCases,
+    silentRuleCases,
     unassignedReportingCases
 };
