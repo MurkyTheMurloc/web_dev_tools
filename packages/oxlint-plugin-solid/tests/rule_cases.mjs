@@ -26,6 +26,7 @@ const expectedRuleIds = Object.freeze([
     "no-unassigned-vars",
     "no-unknown-namespaces",
     "no-untracked-effect-read",
+    "no-unused-signal",
     "no-write-in-pure-computation",
     "prefer-arrow-components",
     "prefer-class-object",
@@ -581,6 +582,48 @@ export const List = (props: { id: string }) => {
         message:
             "`setInterval` in the component body runs during setup, on the server too when rendering there",
         ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const Badge = () => {
+    const [label, setLabel] = createSignal("new");
+    return <span>{label()}</span>;
+};
+`,
+        rules: { "solid/no-unused-signal": "error" },
+        message:
+            "This signal is never written, so its value never changes. Fix: replace it with a constant, `const label = () => value`",
+        // --fix-suggestions applies the rewrite.
+        suggestion: 'const label = () => "new";',
+        ruleId: "no-unused-signal"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const Menu = () => {
+    const [open, setOpen] = createSignal(false);
+    return <button onClick={() => setOpen(true)}>menu</button>;
+};
+`,
+        rules: { "solid/no-unused-signal": "error" },
+        message:
+            "This signal is never read, so writing it has no effect. Fix: remove the signal",
+        ruleId: "no-unused-signal"
+    }),
+    // Solid 2.0's createOptimisticStore; upstream only knows createSignal,
+    // createStore and createOptimistic.
+    Object.freeze({
+        code: `import { createOptimisticStore } from "solid-js";
+
+export const Likes = () => {
+    const [likes] = createOptimisticStore({ count: 0 });
+    return <p>{likes.count}</p>;
+};
+`,
+        rules: { "solid/no-unused-signal": "error" },
+        message: "This optimistic store is never written",
+        ruleId: "no-unused-signal"
     })
 ]);
 
@@ -644,6 +687,25 @@ export const Toast = () => {
 };
 `,
         ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        name: "a local createSignal that shadows Solid's import",
+        code: `import { createSignal } from "solid-js";
+
+const constant = <T,>(value: T): [() => T] => [() => value];
+
+export const Badge = () => {
+    const [count, setCount] = createSignal(0);
+    const label = (createSignal: typeof constant) => {
+        const [text] = createSignal("new");
+        return text();
+    };
+    return (
+        <button onClick={() => setCount(count() + 1)}>{label(constant)}</button>
+    );
+};
+`,
+        ruleId: "no-unused-signal"
     })
 ]);
 

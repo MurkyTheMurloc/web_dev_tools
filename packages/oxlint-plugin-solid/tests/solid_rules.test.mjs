@@ -170,6 +170,17 @@ function registerRuleDiagnosticsTests() {
                 expect(result.output).toContain(ruleCase.message);
             }
         });
+        if (ruleCase.suggestion !== undefined) {
+            test(`--fix-suggestions on ${ruleCase.ruleId}`, async () => {
+                const result = await harness.lint(ruleCase.code, {
+                    fileName: ruleCase.fileName,
+                    flags: ["--fix-suggestions"],
+                    rules: ruleCase.rules
+                });
+
+                expect(result.source).toContain(ruleCase.suggestion);
+            });
+        }
     });
 }
 

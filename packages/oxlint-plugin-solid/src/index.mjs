@@ -25,6 +25,7 @@ import { noStoreMutationOutsideSetterRule } from "./rules/no_store_mutation_outs
 import noUnassignedVarsRule from "./rules/no_unassigned_vars.mjs";
 import noUnknownNamespacesRule from "./rules/no_unknown_namespaces.mjs";
 import noUntrackedEffectReadRule from "./rules/no_untracked_effect_read.mjs";
+import { noUnusedSignalRule } from "./rules/no_unused_signal.mjs";
 import noWriteInPureComputationRule from "./rules/no_write_in_pure_computation.mjs";
 import { preferArrowComponentsRule } from "./rules/prefer_arrow_components.mjs";
 import preferClassObjectRule from "./rules/prefer_class_object.mjs";
@@ -75,6 +76,7 @@ const extendedPlugin = {
         "no-unassigned-vars": noUnassignedVarsRule,
         "no-unknown-namespaces": noUnknownNamespacesRule,
         "no-untracked-effect-read": noUntrackedEffectReadRule,
+        "no-unused-signal": noUnusedSignalRule,
         "no-write-in-pure-computation": noWriteInPureComputationRule,
         "prefer-arrow-components": preferArrowComponentsRule,
         "prefer-class-object": preferClassObjectRule,

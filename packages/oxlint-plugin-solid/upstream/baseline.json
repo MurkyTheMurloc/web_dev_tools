@@ -169,6 +169,12 @@
         "missed": [],
         "parseError": []
     },
+    "no-unused-signal": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": ["invalid:no-unused-signal.test.ts:178"],
+        "parseError": []
+    },
     "no-write-in-pure-computation": {
         "falsePositive": [],
         "fix": [],

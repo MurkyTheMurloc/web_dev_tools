@@ -30,6 +30,8 @@ export const BASELINE_PATH = join(PACKAGE_DIR, "upstream/baseline.json");
 // reactivity's "missed" cases include upstream's read-after-await and
 // single-function createEffect cases on purpose: reactive-async and
 // no-single-arg-create-effect report those, so reactivity does not.
+// no-unused-signal misses upstream's settings.solid.moduleSources case on
+// purpose: only Solid 2.0's own packages count as Solid.
 export const RULE_PAIRS = {
     "components-return-once": "components-return-once",
     "event-handlers": "event-handlers",
@@ -48,6 +50,7 @@ export const RULE_PAIRS = {
     "no-store-mutation-outside-setter": "no-store-mutation-outside-setter",
     "no-unassigned-vars": "no-unassigned-vars",
     "no-unknown-namespaces": "no-unknown-namespaces",
+    "no-unused-signal": "no-unused-signal",
     "no-write-in-pure-computation": "no-write-in-pure-computation",
     "prefer-class-object": "prefer-classlist",
     "prefer-for": "prefer-for",

@@ -48,10 +48,12 @@ Aktuell sind enthalten:
   `solid/no-store-mutation-outside-setter` (meldet Schreibzugriffe auf den
   Read-Proxy eines Stores oder einer Projection, `store.count++`,
   `store.items.push(x)`: Solid verwirft sie ohne Fehler; Aenderungen gehen nur
-  ueber den Draft im Setter) und `solid/prefer-onSettled-for-side-effects`
-  (meldet `setInterval`/`setTimeout`, `window`-/`document.addEventListener` und
-  Observer direkt im Component-Body: sie laufen beim Setup, auch auf dem Server;
-  sie gehoeren in `onSettled`)
+  ueber den Draft im Setter), `solid/no-unused-signal` (meldet Signal-, Store-
+  und Optimistic-Tupel, deren Setter nie aufgerufen oder deren Wert nie gelesen
+  wird) und `solid/prefer-onSettled-for-side-effects` (meldet
+  `setInterval`/`setTimeout`, `window`-/`document.addEventListener` und Observer
+  direkt im Component-Body: sie laufen beim Setup, auch auf dem Server; sie
+  gehoeren in `onSettled`)
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)
