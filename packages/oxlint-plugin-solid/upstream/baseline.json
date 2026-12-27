@@ -81,6 +81,12 @@
         "missed": [],
         "parseError": []
     },
+    "no-boolean-enumerated-attribute": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "no-destructure": {
         "falsePositive": [
             "valid:no-destructure.test.ts:39",
@@ -243,6 +249,12 @@
         "missed": [],
         "parseError": []
     },
+    "prefer-structured-class": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "reactivity": {
         "falsePositive": [
             "valid:reactivity.test.ts:49",
@@ -267,6 +279,15 @@
             "invalid:reactivity.test.ts:1450",
             "invalid:reactivity.test.ts:1462",
             "invalid:reactivity.test.ts:1569"
+        ],
+        "parseError": []
+    },
+    "removed-api": {
+        "falsePositive": [],
+        "fix": ["invalid:removed-api.test.ts:270"],
+        "missed": [
+            "invalid:removed-api.test.ts:270",
+            "invalid:removed-api.test.ts:275"
         ],
         "parseError": []
     },

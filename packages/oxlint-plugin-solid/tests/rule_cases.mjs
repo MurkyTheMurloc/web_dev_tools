@@ -12,6 +12,7 @@ const expectedRuleIds = Object.freeze([
     "jsx-uses-vars",
     "no-accessor-as-prop",
     "no-array-handlers",
+    "no-boolean-enumerated-attribute",
     "no-cleanup-in-effect-apply",
     "no-destructure",
     "no-innerhtml",
@@ -38,8 +39,10 @@ const expectedRuleIds = Object.freeze([
     "prefer-onSettled-for-side-effects",
     "prefer-ref-shorthand",
     "prefer-show",
+    "prefer-structured-class",
     "reactive-async",
     "reactivity",
+    "removed-api",
     "self-closing-comp",
     "strict-void-return",
     "style-prop",
@@ -627,6 +630,67 @@ export const Likes = () => {
         rules: { "solid/no-unused-signal": "error" },
         message: "This optimistic store is never written",
         ruleId: "no-unused-signal"
+    }),
+    Object.freeze({
+        code: `export const View = () => {
+    return <div draggable={false} />;
+};
+`,
+        rules: { "solid/no-boolean-enumerated-attribute": "error" },
+        message:
+            '`draggable` is an enumerated attribute, not a boolean one: a boolean false removes the attribute, which behaves as "auto", not "false". Fix: `draggable="false"`.',
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        // Not in upstream: a ternary between booleans is boolean, too.
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [open] = createSignal(false);
+    return <button aria-expanded={open() ? true : false} />;
+};
+`,
+        rules: { "solid/no-boolean-enumerated-attribute": "error" },
+        message:
+            'Fix: map the expression to its string tokens, `aria-expanded={(open() ? true : false) ? "true" : "false"}`.',
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [active] = createSignal(false);
+    return <div class={"btn " + (active() ? "active" : "")} />;
+};
+`,
+        rules: { "solid/prefer-structured-class": "error" },
+        message: 'Fix: `class={["btn", active() && "active"]}`.',
+        ruleId: "prefer-structured-class"
+    }),
+    Object.freeze({
+        code: `import { Suspense } from "solid-js";
+
+export const View = () => {
+    return <Suspense fallback={<p>…</p>}><p>ready</p></Suspense>;
+};
+`,
+        rules: { "solid/removed-api": "error" },
+        message:
+            "`Suspense` was removed in Solid 2.0; the import is a build error or `undefined`. Fix: use `<Loading fallback={…}>`, which renders the fallback while content is pending.",
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { createContext } from "solid-js";
+
+const Theme = createContext("light");
+
+export const View = () => {
+    return <Theme.Provider value="dark"><p>themed</p></Theme.Provider>;
+};
+`,
+        rules: { "solid/removed-api": "error" },
+        message: "Fix: `<Theme value={…}>`.",
+        ruleId: "removed-api"
     })
 ]);
 
@@ -709,6 +773,58 @@ export const Badge = () => {
 };
 `,
         ruleId: "no-unused-signal"
+    }),
+    Object.freeze({
+        name: "string tokens and a dynamic value",
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [mode] = createSignal<"true" | "false">("true");
+    return <div draggable={mode()} aria-disabled={false} spellcheck />;
+};
+`,
+        rules: { "solid/no-boolean-enumerated-attribute": "error" },
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        name: "the array and object forms",
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [active] = createSignal(false);
+    return (
+        <ul class={["list", { active: active() }]}>
+            <li class={{ item: true, active: active() }} />
+        </ul>
+    );
+};
+`,
+        rules: { "solid/prefer-structured-class": "error" },
+        ruleId: "prefer-structured-class"
+    }),
+    Object.freeze({
+        name: "the Solid 2.0 APIs",
+        code: `import { createContext, Errored, Loading, merge, onSettled } from "solid-js";
+import { renderToStream } from "@solidjs/web";
+
+const Theme = createContext("light");
+
+export const stream = renderToStream;
+
+export const View = (props: { title?: string }) => {
+    const local = merge({ title: "Home" }, props);
+    onSettled(() => undefined);
+    return (
+        <Theme value="dark">
+            <Errored fallback={<p>failed</p>}>
+                <Loading fallback={<p>…</p>}>{local.title}</Loading>
+            </Errored>
+        </Theme>
+    );
+};
+`,
+        rules: { "solid/removed-api": "error" },
+        ruleId: "removed-api"
     })
 ]);
 

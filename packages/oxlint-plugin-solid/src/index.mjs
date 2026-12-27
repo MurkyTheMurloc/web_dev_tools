@@ -11,6 +11,7 @@ import jsxNoUndefRule from "./rules/jsx_no_undef.mjs";
 import { jsxUsesVarsRule } from "./rules/jsx_uses_vars.mjs";
 import { noAccessorAsPropRule } from "./rules/no_accessor_as_prop.mjs";
 import { noArrayHandlersRule } from "./rules/no_array_handlers.mjs";
+import { noBooleanEnumeratedAttributeRule } from "./rules/no_boolean_enumerated_attribute.mjs";
 import noCleanupInEffectApplyRule from "./rules/no_cleanup_in_effect_apply.mjs";
 import noDestructureRule from "./rules/no_destructure.mjs";
 import noInnerhtmlRule from "./rules/no_innerhtml.mjs";
@@ -37,8 +38,10 @@ import preferForRule from "./rules/prefer_for.mjs";
 import { preferOnSettledForSideEffectsRule } from "./rules/prefer_on_settled_for_side_effects.mjs";
 import preferRefShorthandRule from "./rules/prefer_ref_shorthand.mjs";
 import preferShowRule from "./rules/prefer_show.mjs";
+import { preferStructuredClassRule } from "./rules/prefer_structured_class.mjs";
 import { reactiveAsyncRule } from "./rules/reactive_async.mjs";
 import reactivityRule from "./rules/reactivity.mjs";
+import { removedApiRule } from "./rules/removed_api.mjs";
 import selfClosingCompRule from "./rules/self_closing_comp.mjs";
 import { strictVoidReturnRule } from "./rules/strict_void_return.mjs";
 import stylePropRule from "./rules/style_prop.mjs";
@@ -64,6 +67,7 @@ const extendedPlugin = {
         "jsx-uses-vars": jsxUsesVarsRule,
         "no-accessor-as-prop": noAccessorAsPropRule,
         "no-array-handlers": noArrayHandlersRule,
+        "no-boolean-enumerated-attribute": noBooleanEnumeratedAttributeRule,
         "no-cleanup-in-effect-apply": noCleanupInEffectApplyRule,
         "no-destructure": noDestructureRule,
         "no-innerhtml": noInnerhtmlRule,
@@ -91,8 +95,10 @@ const extendedPlugin = {
         "prefer-onSettled-for-side-effects": preferOnSettledForSideEffectsRule,
         "prefer-ref-shorthand": preferRefShorthandRule,
         "prefer-show": preferShowRule,
+        "prefer-structured-class": preferStructuredClassRule,
         "reactive-async": reactiveAsyncRule,
         reactivity: reactivityRule,
+        "removed-api": removedApiRule,
         "self-closing-comp": selfClosingCompRule,
         "strict-void-return": strictVoidReturnRule,
         "style-prop": stylePropRule,

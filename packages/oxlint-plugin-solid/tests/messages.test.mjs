@@ -7,6 +7,7 @@ import plugin from "../src/index.mjs";
 // reports, and are listed here by id.
 const SUGGESTION_LABELS = new Set([
     "event-handlers.make-handler",
+    "no-boolean-enumerated-attribute.useStrings",
     "no-cleanup-in-effect-apply.returnCleanup",
     "no-innerhtml.useInnerText",
     "no-react-deps.deleteDeps",
@@ -14,7 +15,9 @@ const SUGGESTION_LABELS = new Set([
     "no-react-deps.useOnSettled",
     "no-unused-signal.replaceWithAccessor",
     "prefer-ref-shorthand.useCallback",
-    "prefer-show.useShow"
+    "prefer-show.useShow",
+    "prefer-structured-class.useStructuredForm",
+    "removed-api.applyRename"
 ]);
 
 const messages = Object.entries(plugin.rules).flatMap(([rule, definition]) => {
