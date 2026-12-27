@@ -14,7 +14,8 @@ const SUGGESTION_LABELS = new Set([
     "no-react-deps.splitEffect",
     "no-react-deps.useOnSettled",
     "prefer-ref-shorthand.useCallback",
-    "prefer-show.useShow"
+    "prefer-show.useShow",
+    "prefer-structured-class.useStructuredForm"
 ]);
 
 const messages = Object.entries(plugin.rules).flatMap(([rule, definition]) => {

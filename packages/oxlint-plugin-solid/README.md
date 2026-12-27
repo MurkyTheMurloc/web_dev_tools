@@ -47,7 +47,9 @@ Aktuell sind enthalten:
 - aus eslint-plugin-solid 0.20.1: `solid/no-boolean-enumerated-attribute`
   (meldet `draggable={false}`, `aria-expanded={false}` und andere boolesche
   Werte an Attributen, die String-Tokens erwarten: Solid entfernt das Attribut
-  bei `false`, statt `"false"` zu schreiben)
+  bei `false`, statt `"false"` zu schreiben) und `solid/prefer-structured-class`
+  (meldet von Hand gebaute Klassen-Strings wie `"btn " + (active() ? "on" : "")`
+  an `class`; Solid 2.0 nimmt Arrays und Objekte und schaltet einzelne Klassen)
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)

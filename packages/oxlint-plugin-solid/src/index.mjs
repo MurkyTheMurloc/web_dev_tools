@@ -32,6 +32,7 @@ import preferDestructuringRule from "./rules/prefer_destructuring.mjs";
 import preferForRule from "./rules/prefer_for.mjs";
 import preferRefShorthandRule from "./rules/prefer_ref_shorthand.mjs";
 import preferShowRule from "./rules/prefer_show.mjs";
+import { preferStructuredClassRule } from "./rules/prefer_structured_class.mjs";
 import { reactiveAsyncRule } from "./rules/reactive_async.mjs";
 import reactivityRule from "./rules/reactivity.mjs";
 import selfClosingCompRule from "./rules/self_closing_comp.mjs";
@@ -81,6 +82,7 @@ const extendedPlugin = {
         "prefer-for": preferForRule,
         "prefer-ref-shorthand": preferRefShorthandRule,
         "prefer-show": preferShowRule,
+        "prefer-structured-class": preferStructuredClassRule,
         "reactive-async": reactiveAsyncRule,
         reactivity: reactivityRule,
         "self-closing-comp": selfClosingCompRule,

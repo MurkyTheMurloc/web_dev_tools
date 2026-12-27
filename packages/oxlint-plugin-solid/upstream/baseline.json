@@ -207,6 +207,12 @@
         "missed": [],
         "parseError": []
     },
+    "prefer-structured-class": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "reactivity": {
         "falsePositive": [
             "valid:reactivity.test.ts:49",

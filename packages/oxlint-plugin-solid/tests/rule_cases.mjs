@@ -33,6 +33,7 @@ const expectedRuleIds = Object.freeze([
     "prefer-for",
     "prefer-ref-shorthand",
     "prefer-show",
+    "prefer-structured-class",
     "reactive-async",
     "reactivity",
     "self-closing-comp",
@@ -546,6 +547,18 @@ export const View = () => {
         message:
             'Fix: map the expression to its string tokens, `aria-expanded={(open() ? true : false) ? "true" : "false"}`.',
         ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [active] = createSignal(false);
+    return <div class={"btn " + (active() ? "active" : "")} />;
+};
+`,
+        rules: { "solid/prefer-structured-class": "error" },
+        message: 'Fix: `class={["btn", active() && "active"]}`.',
+        ruleId: "prefer-structured-class"
     })
 ]);
 
@@ -563,6 +576,22 @@ export const View = () => {
 `,
         rules: { "solid/no-boolean-enumerated-attribute": "error" },
         ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        name: "the array and object forms",
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [active] = createSignal(false);
+    return (
+        <ul class={["list", { active: active() }]}>
+            <li class={{ item: true, active: active() }} />
+        </ul>
+    );
+};
+`,
+        rules: { "solid/prefer-structured-class": "error" },
+        ruleId: "prefer-structured-class"
     })
 ]);
 

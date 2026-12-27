@@ -52,6 +52,7 @@ export const RULE_PAIRS = {
     "prefer-class-object": "prefer-classlist",
     "prefer-for": "prefer-for",
     "prefer-show": "prefer-show",
+    "prefer-structured-class": "prefer-structured-class",
     reactivity: "reactivity",
     "self-closing-comp": "self-closing-comp",
     "style-prop": "style-prop",
