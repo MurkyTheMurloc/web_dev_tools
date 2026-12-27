@@ -138,6 +138,12 @@
         "missed": [],
         "parseError": []
     },
+    "no-store-mutation-outside-setter": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "no-unassigned-vars": {
         "falsePositive": [],
         "fix": [],
@@ -163,6 +169,12 @@
         "missed": [],
         "parseError": []
     },
+    "no-unused-signal": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": ["invalid:no-unused-signal.test.ts:178"],
+        "parseError": []
+    },
     "no-write-in-pure-computation": {
         "falsePositive": [],
         "fix": [],
@@ -186,6 +198,12 @@
         "parseError": []
     },
     "prefer-for": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
+    "prefer-onSettled-for-side-effects": {
         "falsePositive": [],
         "fix": [],
         "missed": [],

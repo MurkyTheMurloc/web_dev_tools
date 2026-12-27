@@ -33,6 +33,7 @@ import {
     refFixCases,
     refSilentCases,
     ruleCases,
+    silentRuleCases,
     unassignedReportingCases
 } from "./rule_cases.mjs";
 
@@ -134,6 +135,18 @@ function registerPreferArrowDiagnosticTests() {
     });
 }
 
+function registerSilentRuleTests() {
+    silentRuleCases.forEach((silentCase) => {
+        test(`${silentCase.ruleId}: leaves ${silentCase.name} alone`, async () => {
+            const result = await harness.lint(silentCase.code, {
+                rules: { [`solid/${silentCase.ruleId}`]: "error" }
+            });
+
+            expect(result.output).not.toContain(`solid(${silentCase.ruleId})`);
+        });
+    });
+}
+
 function registerPreferDestructuringSilentTest() {
     test("prefer-destructuring: stays silent on props and stores", async () => {
         const result = await harness.lint(preferDestructuringSilentCase.code);
@@ -157,6 +170,17 @@ function registerRuleDiagnosticsTests() {
                 expect(result.output).toContain(ruleCase.message);
             }
         });
+        if (ruleCase.suggestion !== undefined) {
+            test(`--fix-suggestions on ${ruleCase.ruleId}`, async () => {
+                const result = await harness.lint(ruleCase.code, {
+                    fileName: ruleCase.fileName,
+                    flags: ["--fix-suggestions"],
+                    rules: ruleCase.rules
+                });
+
+                expect(result.source).toContain(ruleCase.suggestion);
+            });
+        }
     });
 }
 
@@ -442,6 +466,7 @@ describe("oxlint-plugin-solid", () => {
     });
 
     registerRuleDiagnosticsTests();
+    registerSilentRuleTests();
     registerPreferDestructuringSilentTest();
     registerFilenameTests();
     registerFunctionSizeTests();

@@ -22,14 +22,17 @@ const expectedRuleIds = Object.freeze([
     "no-server-import-in-client",
     "no-setter-in-effect",
     "no-single-arg-create-effect",
+    "no-store-mutation-outside-setter",
     "no-unassigned-vars",
     "no-unknown-namespaces",
     "no-untracked-effect-read",
+    "no-unused-signal",
     "no-write-in-pure-computation",
     "prefer-arrow-components",
     "prefer-class-object",
     "prefer-destructuring",
     "prefer-for",
+    "prefer-onSettled-for-side-effects",
     "prefer-ref-shorthand",
     "prefer-show",
     "reactive-async",
@@ -521,6 +524,188 @@ export const View = () => {
         message:
             "`label` is read but never assigned, so it is always `undefined`. Fix: assign it before it is read, or, if it should hold an element, pass it as `ref={label}`.",
         ruleId: "no-unassigned-vars"
+    }),
+    // The rules below are not in oxc-config's solid.jsonc yet; each case
+    // turns its rule on.
+    Object.freeze({
+        code: `import { createStore } from "solid-js";
+
+export const Counter = () => {
+    const [store] = createStore({ count: 0 });
+    return <button onClick={() => store.count++}>{store.count}</button>;
+};
+`,
+        rules: { "solid/no-store-mutation-outside-setter": "error" },
+        message:
+            "Fix: mutate the draft inside the setter, `setStore((draft) => { … })`",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    // Solid 2.0's createOptimisticStore hands out the same read proxy;
+    // upstream only knows createStore.
+    Object.freeze({
+        code: `import { createOptimisticStore } from "solid-js";
+
+export const Todos = () => {
+    const [todos, setTodos] = createOptimisticStore({ items: [] as string[] });
+    const add = (item: string) => todos.items.push(item);
+    return <button onClick={() => add("x")}>{todos.items.length}</button>;
+};
+`,
+        rules: { "solid/no-store-mutation-outside-setter": "error" },
+        message: "Fix: mutate the draft inside the setter, `setTodos(",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `import { createProjection } from "solid-js";
+
+export const List = (props: { id: string }) => {
+    const selected = createProjection<Record<string, boolean>>((draft) => {
+        draft[props.id] = true;
+    }, {});
+    const clear = () => {
+        delete selected[props.id];
+    };
+    return <button onClick={clear}>{String(selected[props.id])}</button>;
+};
+`,
+        rules: { "solid/no-store-mutation-outside-setter": "error" },
+        message: "Fix: write the value inside the projection function",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `export const Clock = () => {
+    const timer = setInterval(() => console.log("tick"), 1000);
+    return <button onClick={() => clearInterval(timer)}>stop</button>;
+};
+`,
+        rules: { "solid/prefer-onSettled-for-side-effects": "error" },
+        message:
+            "`setInterval` in the component body runs during setup, on the server too when rendering there",
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const Badge = () => {
+    const [label, setLabel] = createSignal("new");
+    return <span>{label()}</span>;
+};
+`,
+        rules: { "solid/no-unused-signal": "error" },
+        message:
+            "This signal is never written, so its value never changes. Fix: replace it with a constant, `const label = () => value`",
+        // --fix-suggestions applies the rewrite.
+        suggestion: 'const label = () => "new";',
+        ruleId: "no-unused-signal"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const Menu = () => {
+    const [open, setOpen] = createSignal(false);
+    return <button onClick={() => setOpen(true)}>menu</button>;
+};
+`,
+        rules: { "solid/no-unused-signal": "error" },
+        message:
+            "This signal is never read, so writing it has no effect. Fix: remove the signal",
+        ruleId: "no-unused-signal"
+    }),
+    // Solid 2.0's createOptimisticStore; upstream only knows createSignal,
+    // createStore and createOptimistic.
+    Object.freeze({
+        code: `import { createOptimisticStore } from "solid-js";
+
+export const Likes = () => {
+    const [likes] = createOptimisticStore({ count: 0 });
+    return <p>{likes.count}</p>;
+};
+`,
+        rules: { "solid/no-unused-signal": "error" },
+        message: "This optimistic store is never written",
+        ruleId: "no-unused-signal"
+    })
+]);
+
+// Code a rule must leave alone; `ruleId` is turned on for the case.
+const silentRuleCases = Object.freeze([
+    Object.freeze({
+        name: "a draft mutation inside the store setter",
+        code: `import { createStore } from "solid-js";
+
+export const Counter = () => {
+    const [store, setStore] = createStore({ count: 0 });
+    return (
+        <button
+            onClick={() =>
+                setStore((draft) => {
+                    draft.count++;
+                })
+            }
+        >
+            {store.count}
+        </button>
+    );
+};
+`,
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        name: "a local createStore that shadows Solid's import",
+        code: `import { createStore } from "solid-js";
+
+const plainTuple = <T,>(value: T): [T] => [value];
+
+export const Counter = () => {
+    const [store] = createStore({ count: 0 });
+    const bump = (createStore: typeof plainTuple) => {
+        const [plain] = createStore({ count: 0 });
+        plain.count++;
+        return plain.count;
+    };
+    return <p>{store.count + bump(plainTuple)}</p>;
+};
+`,
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    // Solid 2.0's split effect: the apply half runs after the DOM update,
+    // client-side, like onSettled.
+    Object.freeze({
+        name: "a timer in the apply half of createEffect",
+        code: `import { createEffect, createSignal } from "solid-js";
+
+export const Toast = () => {
+    const [message] = createSignal("saved");
+    createEffect(
+        () => message(),
+        (text) => {
+            const timer = setTimeout(() => console.log(text), 3000);
+            return () => clearTimeout(timer);
+        }
+    );
+    return <p>{message()}</p>;
+};
+`,
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        name: "a local createSignal that shadows Solid's import",
+        code: `import { createSignal } from "solid-js";
+
+const constant = <T,>(value: T): [() => T] => [() => value];
+
+export const Badge = () => {
+    const [count, setCount] = createSignal(0);
+    const label = (createSignal: typeof constant) => {
+        const [text] = createSignal("new");
+        return text();
+    };
+    return (
+        <button onClick={() => setCount(count() + 1)}>{label(constant)}</button>
+    );
+};
+`,
+        ruleId: "no-unused-signal"
     })
 ]);
 
@@ -1330,5 +1515,6 @@ export {
     refFixCases,
     refSilentCases,
     ruleCases,
+    silentRuleCases,
     unassignedReportingCases
 };

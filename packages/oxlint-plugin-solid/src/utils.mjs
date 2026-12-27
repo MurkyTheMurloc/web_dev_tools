@@ -222,6 +222,16 @@ export function trackImports(
     };
 }
 
+/**
+ * The callee is declared in this file (`const createStore = …`, a parameter, a
+ * function) rather than imported, so it is not Solid's even when its name
+ * matches an import elsewhere.
+ */
+export function isLocalFunction(context, identifier) {
+    const definition = findVariable(context, identifier)?.defs[0];
+    return Boolean(definition) && definition.type !== "ImportBinding";
+}
+
 export function appendImports(fixer, sourceCode, importNode, identifiers) {
     const identifiersString = identifiers.join(", ");
     const namedSpecifier = importNode.specifiers

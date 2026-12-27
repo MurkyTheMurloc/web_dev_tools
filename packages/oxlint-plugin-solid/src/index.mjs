@@ -21,14 +21,17 @@ import { noReactSpecificPropsRule } from "./rules/no_react_specific_props.mjs";
 import { noServerImportInClientRule } from "./rules/no_server_import_in_client.mjs";
 import noSetterInEffectRule from "./rules/no_setter_in_effect.mjs";
 import noSingleArgCreateEffectRule from "./rules/no_single_arg_create_effect.mjs";
+import { noStoreMutationOutsideSetterRule } from "./rules/no_store_mutation_outside_setter.mjs";
 import noUnassignedVarsRule from "./rules/no_unassigned_vars.mjs";
 import noUnknownNamespacesRule from "./rules/no_unknown_namespaces.mjs";
 import noUntrackedEffectReadRule from "./rules/no_untracked_effect_read.mjs";
+import { noUnusedSignalRule } from "./rules/no_unused_signal.mjs";
 import noWriteInPureComputationRule from "./rules/no_write_in_pure_computation.mjs";
 import { preferArrowComponentsRule } from "./rules/prefer_arrow_components.mjs";
 import preferClassObjectRule from "./rules/prefer_class_object.mjs";
 import preferDestructuringRule from "./rules/prefer_destructuring.mjs";
 import preferForRule from "./rules/prefer_for.mjs";
+import { preferOnSettledForSideEffectsRule } from "./rules/prefer_on_settled_for_side_effects.mjs";
 import preferRefShorthandRule from "./rules/prefer_ref_shorthand.mjs";
 import preferShowRule from "./rules/prefer_show.mjs";
 import { reactiveAsyncRule } from "./rules/reactive_async.mjs";
@@ -69,14 +72,17 @@ const extendedPlugin = {
         "no-setter-in-effect": noSetterInEffectRule,
         "no-server-import-in-client": noServerImportInClientRule,
         "no-single-arg-create-effect": noSingleArgCreateEffectRule,
+        "no-store-mutation-outside-setter": noStoreMutationOutsideSetterRule,
         "no-unassigned-vars": noUnassignedVarsRule,
         "no-unknown-namespaces": noUnknownNamespacesRule,
         "no-untracked-effect-read": noUntrackedEffectReadRule,
+        "no-unused-signal": noUnusedSignalRule,
         "no-write-in-pure-computation": noWriteInPureComputationRule,
         "prefer-arrow-components": preferArrowComponentsRule,
         "prefer-class-object": preferClassObjectRule,
         "prefer-destructuring": preferDestructuringRule,
         "prefer-for": preferForRule,
+        "prefer-onSettled-for-side-effects": preferOnSettledForSideEffectsRule,
         "prefer-ref-shorthand": preferRefShorthandRule,
         "prefer-show": preferShowRule,
         "reactive-async": reactiveAsyncRule,
