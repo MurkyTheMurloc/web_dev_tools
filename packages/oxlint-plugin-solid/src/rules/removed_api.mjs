@@ -1,5 +1,5 @@
-import { findVariable } from "../compat.mjs";
-import { trackImports } from "../utils.mjs";
+import { findVariable, getSourceCode } from "../compat.mjs";
+import { isLocalFunction, trackImports } from "../utils.mjs";
 
 // Ported from eslint-plugin-solid 0.20.1 (removed-api), checked there against
 // the Solid 2.0.0 source and migration guide. The upstream `classList` check
@@ -123,9 +123,23 @@ const REMOVED = new Map([
     ]
 ]);
 
-// Exports that moved from "solid-js/store" into "solid-js". Moving the import
-// is safe, but `createStore`'s setter and `reconcile` changed shape.
-const STORE_MOVED = new Set(["createStore", "reconcile", "Store", "StoreNode"]);
+// Exports of 1.x "solid-js/store" that "solid-js" 2.0 exports under the same
+// name. Moving the import is safe, but `createStore`'s setter and `reconcile`
+// changed shape. `snapshot` is `unwrap`'s replacement, so a renamed import
+// still gets moved.
+const STORE_MOVED = new Set([
+    "ArrayFilterFn",
+    "createStore",
+    "NotWrappable",
+    "Part",
+    "reconcile",
+    "snapshot",
+    "SolidStore",
+    "Store",
+    "StoreNode",
+    "StorePathRange",
+    "StoreSetter"
+]);
 const STORE_CHANGED = new Map([
     [
         "createStore",
@@ -179,12 +193,15 @@ export const removedApiRule = {
             storeMoved:
                 '"solid-js/store" no longer exists in Solid 2.0; `{{name}}` is exported from "solid-js". Fix: import it from "solid-js".',
             storeChanged:
-                '"solid-js/store" no longer exists in Solid 2.0; `{{name}}` is exported from "solid-js" and changed shape. Fix: {{guidance}}.'
+                '"solid-js/store" no longer exists in Solid 2.0; `{{name}}` is exported from "solid-js" and changed shape. Fix: {{guidance}}.',
+            storeGone:
+                '"solid-js/store" no longer exists in Solid 2.0, so this import is a build error. Fix: import the store APIs from "solid-js"{{detail}}.'
         }
     },
     defaultOptions: [],
     create(context) {
         const { matchImport, handleImportDeclaration } = trackImports();
+        const sourceText = getSourceCode(context).text;
 
         /** Is `name` a local variable set to Solid's `createContext(...)`? */
         const isSolidContext = (name) => {
@@ -196,28 +213,61 @@ export const removedApiRule = {
             return Boolean(
                 init?.type === "CallExpression" &&
                 init.callee.type === "Identifier" &&
+                !isLocalFunction(context, init.callee) &&
                 matchImport("createContext", init.callee.name)
             );
         };
 
-        /** Rename the import and, when it is not aliased, its references. */
+        /**
+         * Rename the import. Its references follow only when the new name
+         * appears nowhere in the file (no clash, no shadowing); otherwise the
+         * import keeps the old local name, `import { isEqual as equalFn }`.
+         */
         const renameFix = (fixer, specifier, replacement) => {
+            const name = specifier.local.name;
+            if (specifier.local.range[0] !== specifier.imported.range[0]) {
+                return fixer.replaceText(specifier.imported, replacement);
+            }
+            if (new RegExp(`\\b${replacement}\\b`, "u").test(sourceText)) {
+                return fixer.replaceText(
+                    specifier.imported,
+                    `${replacement} as ${name}`
+                );
+            }
             const fixes = [fixer.replaceText(specifier.imported, replacement)];
-            if (specifier.local.range[0] === specifier.imported.range[0]) {
-                for (const reference of findVariable(context, specifier.local)
-                    ?.references ?? []) {
-                    if (reference.identifier !== specifier.local) {
-                        fixes.push(
-                            fixer.replaceText(reference.identifier, replacement)
-                        );
-                    }
+            for (const { identifier } of findVariable(context, specifier.local)
+                ?.references ?? []) {
+                const { parent } = identifier;
+                if (identifier === specifier.local) {
+                    continue;
+                }
+                if (parent.type === "Property" && parent.shorthand) {
+                    // `{ equalFn }` keeps its key.
+                    fixes.push(
+                        fixer.replaceText(parent, `${name}: ${replacement}`)
+                    );
+                } else if (
+                    parent.type === "ExportSpecifier" &&
+                    parent.exported.range[0] === parent.local.range[0]
+                ) {
+                    // `export { equalFn }` keeps its public name.
+                    fixes.push(
+                        fixer.replaceText(parent, `${replacement} as ${name}`)
+                    );
+                } else {
+                    fixes.push(fixer.replaceText(identifier, replacement));
                 }
             }
             return fixes;
         };
 
+        /** Reports the specifier; false when it is not a 1.x API. */
         const reportSpecifier = (node, specifier) => {
             const name = importedName(specifier);
+            // Only "solid-js" exports every replacement: "@solidjs/web"
+            // re-exports `merge` as `mergeProps` only, and "solid-js/store"
+            // is gone.
+            const renamable = node.source.value === "solid-js";
 
             const replacement = RENAMED.get(name);
             if (replacement) {
@@ -225,9 +275,11 @@ export const removedApiRule = {
                     node: specifier,
                     messageId: "renamed",
                     data: { name, replacement },
-                    fix: (fixer) => renameFix(fixer, specifier, replacement)
+                    fix: renamable
+                        ? (fixer) => renameFix(fixer, specifier, replacement)
+                        : null
                 });
-                return;
+                return true;
             }
 
             const changed = RENAMED_CHANGED.get(name);
@@ -242,16 +294,22 @@ export const removedApiRule = {
                     node: specifier,
                     messageId: "renamedChanged",
                     data,
-                    suggest: [
-                        {
-                            messageId: "applyRename",
-                            data,
-                            fix: (fixer) =>
-                                renameFix(fixer, specifier, changedReplacement)
-                        }
-                    ]
+                    suggest: renamable
+                        ? [
+                              {
+                                  messageId: "applyRename",
+                                  data,
+                                  fix: (fixer) =>
+                                      renameFix(
+                                          fixer,
+                                          specifier,
+                                          changedReplacement
+                                      )
+                              }
+                          ]
+                        : []
                 });
-                return;
+                return true;
             }
 
             const guidance = REMOVED.get(name);
@@ -261,7 +319,7 @@ export const removedApiRule = {
                     messageId: "removed",
                     data: { name, guidance }
                 });
-                return;
+                return true;
             }
 
             if (
@@ -290,7 +348,9 @@ export const removedApiRule = {
                               )
                         : null
                 });
+                return true;
             }
+            return false;
         };
 
         return {
@@ -315,10 +375,32 @@ export const removedApiRule = {
                     });
                 }
 
-                for (const specifier of node.specifiers) {
-                    if (specifier.type === "ImportSpecifier") {
-                        reportSpecifier(node, specifier);
-                    }
+                // Names the import still misses after the reports above;
+                // namespace and default imports have no 1.x name to check.
+                const unknown = node.specifiers.filter(
+                    (specifier) =>
+                        specifier.type !== "ImportSpecifier" ||
+                        !reportSpecifier(node, specifier)
+                );
+                if (
+                    source === "solid-js/store" &&
+                    (unknown.length > 0 || node.specifiers.length === 0)
+                ) {
+                    const names = unknown
+                        .filter(
+                            (specifier) => specifier.type === "ImportSpecifier"
+                        )
+                        .map((specifier) => `\`${importedName(specifier)}\``);
+                    context.report({
+                        node: node.source,
+                        messageId: "storeGone",
+                        data: {
+                            detail:
+                                names.length > 0
+                                    ? `; it does not export ${names.join(", ")}, so rewrite the code that uses ${names.length > 1 ? "them" : "it"}`
+                                    : ""
+                        }
+                    });
                 }
             },
             JSXOpeningElement(node) {

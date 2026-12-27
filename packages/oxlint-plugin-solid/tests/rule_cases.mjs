@@ -1637,8 +1637,8 @@ ${"     * a block comment line\n".repeat(10)}
 
 // Rules ported from eslint-plugin-solid 0.20.1 after the first port. Each case
 // turns its rule on, `report` is a fragment of the message or null for
-// silence; `fix` and `suggestion` are fragments of the source after `--fix`
-// and `--fix-suggestions`.
+// silence; `fix` and `suggestion` are fragments (one or a list) of the source
+// after `--fix` and `--fix-suggestions`, or null when it stays unchanged.
 const portedRuleCases = Object.freeze([
     Object.freeze({
         code: `import { createOptimistic } from "solid-js";
@@ -1826,6 +1826,102 @@ export const addTodo = action(async function* (title: string) {
         name: "an action from another module",
         report: null,
         ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { equalFn } from "solid-js";
+
+export const same = equalFn(1, 1);
+export const helpers = { equalFn };
+export { equalFn };
+`,
+        fix: [
+            'import { isEqual } from "solid-js";',
+            "export const same = isEqual(1, 1);",
+            "export const helpers = { equalFn: isEqual };",
+            "export { isEqual as equalFn };"
+        ],
+        name: "a rename keeps shorthand keys and export names",
+        report: "`equalFn` was renamed to `isEqual` in Solid 2.0",
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { equalFn } from "solid-js";
+
+export const check = (isEqual: boolean) => isEqual && equalFn(1, 2);
+`,
+        fix: [
+            'import { isEqual as equalFn } from "solid-js";',
+            "isEqual && equalFn(1, 2)"
+        ],
+        name: "a rename whose new name is taken keeps the old local name",
+        report: "`equalFn` was renamed to `isEqual` in Solid 2.0",
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { batch } from "solid-js";
+
+export const run = (fn: () => void) => batch(fn);
+`,
+        name: "a changed rename as a suggestion",
+        report: "`batch` was replaced by `flush` in Solid 2.0",
+        ruleId: "removed-api",
+        suggestion: [
+            'import { flush } from "solid-js";',
+            "export const run = (fn: () => void) => flush(fn);"
+        ]
+    }),
+    Object.freeze({
+        code: `import { mergeProps } from "@solidjs/web";
+
+export const withDefaults = (props: { title?: string }) =>
+    mergeProps({ title: "Home" }, props);
+`,
+        name: "mergeProps from @solidjs/web, which has no merge",
+        report: "`mergeProps` was replaced by `merge` in Solid 2.0",
+        ruleId: "removed-api",
+        suggestion: null
+    }),
+    Object.freeze({
+        code: `import { snapshot } from "solid-js/store";
+
+export const copy = snapshot;
+`,
+        fix: 'import { snapshot } from "solid-js";',
+        name: "snapshot from solid-js/store",
+        report: '"solid-js/store" no longer exists in Solid 2.0; `snapshot` is exported from "solid-js".',
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import type { SetStoreFunction } from "solid-js/store";
+
+export type Setter = SetStoreFunction<{ count: number }>;
+`,
+        fix: null,
+        name: "a 1.x store type solid-js does not export",
+        report: '"solid-js/store" no longer exists in Solid 2.0, so this import is a build error. Fix: import the store APIs from "solid-js"; it does not export `SetStoreFunction`, so rewrite the code that uses it.',
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import * as Store from "solid-js/store";
+
+export const make = Store.createStore;
+`,
+        name: "a namespace import of solid-js/store",
+        report: 'Fix: import the store APIs from "solid-js".',
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { createContext } from "solid-js";
+
+export const View = (createContext: (value: number) => { Provider: () => null }) => {
+    const Local = createContext(1);
+    return <Local.Provider />;
+};
+`,
+        fix: null,
+        name: "a local createContext that shadows Solid's import",
+        report: null,
+        ruleId: "removed-api"
     })
 ]);
 

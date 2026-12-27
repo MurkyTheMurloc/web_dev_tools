@@ -442,6 +442,18 @@ function registerReactivityScopeTests() {
     });
 }
 
+// `expected` null: the run leaves the source unchanged; else one fragment or
+// a list of them.
+function expectSource(source, code, expected) {
+    if (expected === null) {
+        expect(source).toBe(code);
+        return;
+    }
+    for (const fragment of [expected].flat()) {
+        expect(source).toContain(fragment);
+    }
+}
+
 function registerPortedRuleTests() {
     portedRuleCases.forEach((portedCase) => {
         const { code, name, report, ruleId } = portedCase;
@@ -459,7 +471,7 @@ function registerPortedRuleTests() {
             test(`${ruleId}: --fix on ${name}`, async () => {
                 const result = await harness.lint(code, { fix: true, rules });
 
-                expect(result.source).toContain(portedCase.fix);
+                expectSource(result.source, code, portedCase.fix);
             });
         }
         if (portedCase.suggestion !== undefined) {
@@ -469,7 +481,7 @@ function registerPortedRuleTests() {
                     rules
                 });
 
-                expect(result.source).toContain(portedCase.suggestion);
+                expectSource(result.source, code, portedCase.suggestion);
             });
         }
     });
