@@ -825,6 +825,22 @@ export const View = (props: { title?: string }) => {
 `,
         rules: { "solid/removed-api": "error" },
         ruleId: "removed-api"
+    }),
+    Object.freeze({
+        name: "a class picked from a value",
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [kind] = createSignal("primary");
+    return (
+        <div>
+            <button class={\`btn-\${kind()}\`} />
+            <button class={"btn " + kind()} />
+        </div>
+    );
+};
+`,
+        ruleId: "prefer-structured-class"
     })
 ]);
 

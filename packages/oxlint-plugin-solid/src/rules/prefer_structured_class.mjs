@@ -3,12 +3,15 @@ import { messageCode } from "../utils.mjs";
 
 // Ported from eslint-plugin-solid 0.20.1 (prefer-structured-class).
 
-/** Does this expression have a part that varies at run time? */
+/**
+ * Does this expression toggle a class? Only a conditional or `&&`/`||` part
+ * counts: `btn-${kind()}` or `"btn " + kind()` picks one class from a value,
+ * and the structured form gains nothing there (upstream reports any call).
+ */
 const containsDynamicPart = (node) => {
     switch (node.type) {
         case "ConditionalExpression":
         case "LogicalExpression":
-        case "CallExpression":
             return true;
         case "BinaryExpression":
             return (
@@ -88,7 +91,7 @@ export const preferStructuredClassRule = {
 
                 let manual = false;
                 if (expression.type === "TemplateLiteral") {
-                    // `btn-${kind}` is fine; a conditional inside is not.
+                    // `btn-${kind()}` is fine; a conditional inside is not.
                     manual = expression.expressions.some(containsDynamicPart);
                 } else if (
                     expression.type === "BinaryExpression" &&

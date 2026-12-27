@@ -252,7 +252,7 @@
     "prefer-structured-class": {
         "falsePositive": [],
         "fix": [],
-        "missed": [],
+        "missed": ["invalid:prefer-structured-class.test.ts:42"],
         "parseError": []
     },
     "reactivity": {

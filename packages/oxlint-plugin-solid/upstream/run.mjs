@@ -27,6 +27,9 @@ export const BASELINE_PATH = join(PACKAGE_DIR, "upstream/baseline.json");
 
 // Our rule name -> upstream rule name, for every rule both plugins have.
 // jsx-uses-vars is left out: upstream tests it through core no-unused-vars.
+// prefer-structured-class misses upstream's cases whose only dynamic part is a
+// call (`btn-${kind()}`, `"btn " + kind()`) on purpose: they pick one class
+// from a value, and only toggling (a conditional, `&&`/`||`) is reported.
 // removed-api's classList cases are missed on purpose: prefer-class-object
 // reports (and fixes) `classList`, and two rules never report one thing.
 // reactivity's "missed" cases include upstream's read-after-await and
