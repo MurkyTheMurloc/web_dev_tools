@@ -1922,6 +1922,38 @@ export const View = (createContext: (value: number) => { Provider: () => null })
         name: "a local createContext that shadows Solid's import",
         report: null,
         ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+const pair = (value: string): [string] => [value];
+
+export const View = () => {
+    const read = (createSignal: typeof pair) => {
+        const [text] = createSignal("hi");
+        return <div title={text} />;
+    };
+    const [count] = createSignal(0);
+    return <p title={String(count())}>{read(pair)}</p>;
+};
+`,
+        name: "a local createSignal that shadows Solid's import",
+        report: null,
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `import { createDeferred, createSignal } from "solid-js";
+
+export const View = () => {
+    const [query] = createSignal("");
+    const late = createDeferred(() => query());
+    return <input value={late} />;
+};
+`,
+        name: "a createDeferred accessor",
+        report: "'value' expects a value, but 'late' is a signal accessor.",
+        ruleId: "no-accessor-as-prop",
+        suggestion: "<input value={late()} />"
     })
 ]);
 

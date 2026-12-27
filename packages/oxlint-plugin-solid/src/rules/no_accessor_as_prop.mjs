@@ -1,5 +1,10 @@
 import { findVariable } from "../compat.mjs";
-import { isDOMElementName, isFunctionNode, trackImports } from "../utils.mjs";
+import {
+    isDOMElementName,
+    isFunctionNode,
+    isLocalFunction,
+    trackImports
+} from "../utils.mjs";
 
 // Attributes on DOM elements that legitimately take a function.
 const FUNCTION_ATTRIBUTES = new Set(["children", "ref"]);
@@ -25,7 +30,8 @@ export const noAccessorAsPropRule = {
             accessorAsProp:
                 "'{{attribute}}' expects a value, but '{{name}}' is a signal accessor. Fix: call it, `{{attribute}}={{{name}}()}`.",
             functionAsProp:
-                "'{{attribute}}' expects a value, but this is a function; it would render as the function's source text. Fix: call it if it derives a value."
+                "'{{attribute}}' expects a value, but this is a function; it would render as the function's source text. Fix: call it if it derives a value.",
+            callIt: "Call it: `{{attribute}}={{{name}}()}`."
         },
         schema: [],
         type: "problem"
@@ -50,14 +56,18 @@ export const noAccessorAsPropRule = {
             }
             if (
                 init.type !== "CallExpression" ||
-                init.callee.type !== "Identifier"
+                init.callee.type !== "Identifier" ||
+                isLocalFunction(context, init.callee)
             ) {
                 return null;
             }
             // const label = createMemo(...);
             if (
                 id.type === "Identifier" &&
-                matchImport(["createMemo", "children"], init.callee.name)
+                matchImport(
+                    ["children", "createDeferred", "createMemo"],
+                    init.callee.name
+                )
             ) {
                 return "accessorAsProp";
             }
@@ -130,7 +140,7 @@ export const noAccessorAsPropRule = {
                             data,
                             fix: (fixer) =>
                                 fixer.insertTextAfter(expression, "()"),
-                            messageId
+                            messageId: "callIt"
                         }
                     ]
                 });
