@@ -44,6 +44,11 @@ Aktuell sind enthalten:
   teilen sich alle Requests diesen Zustand) und
   `solid/no-write-in-pure-computation` (meldet Setter in `createMemo`, in der
   Compute-Phase von `createEffect` und im Component-Body)
+- `solid/no-accessor-as-prop` aus eslint-plugin-solid 0.20.1: meldet einen nicht
+  aufgerufenen Accessor (`createSignal`, `createOptimistic`, `createMemo`) oder
+  eine andere Funktion als Wert-Attribut eines DOM-Elements
+  (`<div title={count} />` rendert den Quelltext der Funktion); Vorschlag
+  `title={count()}`. `ref`, `children` und `on*` bleiben erlaubt.
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)

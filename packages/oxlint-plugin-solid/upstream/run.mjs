@@ -37,6 +37,7 @@ export const RULE_PAIRS = {
     "jsx-no-duplicate-props": "jsx-no-duplicate-props",
     "jsx-no-script-url": "jsx-no-script-url",
     "jsx-no-undef": "jsx-no-undef",
+    "no-accessor-as-prop": "no-accessor-as-prop",
     "no-array-handlers": "no-array-handlers",
     "no-destructure": "no-destructure",
     "no-innerhtml": "no-innerhtml",

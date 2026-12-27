@@ -29,6 +29,7 @@ import {
     preferArrowDiagnosticCases,
     preferArrowFixCases,
     preferDestructuringSilentCase,
+    portedRuleCases,
     preferShowCases,
     refFixCases,
     refSilentCases,
@@ -417,6 +418,39 @@ function registerReactivityScopeTests() {
     });
 }
 
+function registerPortedRuleTests() {
+    portedRuleCases.forEach((portedCase) => {
+        const { code, name, report, ruleId } = portedCase;
+        const rules = { [`solid/${ruleId}`]: "error" };
+        test(`${ruleId}: ${name}`, async () => {
+            const result = await harness.lint(code, { rules });
+
+            if (report === null) {
+                expect(result.output).not.toContain(`solid(${ruleId})`);
+            } else {
+                expect(result.output).toContain(report);
+            }
+        });
+        if (portedCase.fix !== undefined) {
+            test(`${ruleId}: --fix on ${name}`, async () => {
+                const result = await harness.lint(code, { fix: true, rules });
+
+                expect(result.source).toContain(portedCase.fix);
+            });
+        }
+        if (portedCase.suggestion !== undefined) {
+            test(`${ruleId}: --fix-suggestions on ${name}`, async () => {
+                const result = await harness.lint(code, {
+                    flags: ["--fix-suggestions"],
+                    rules
+                });
+
+                expect(result.source).toContain(portedCase.suggestion);
+            });
+        }
+    });
+}
+
 describe("oxlint-plugin-solid", () => {
     beforeAll(async () => {
         harness = await createLintHarness();
@@ -453,6 +487,7 @@ describe("oxlint-plugin-solid", () => {
     registerReactivityScopeTests();
     registerImportsRuleTests();
     registerNoDestructureSilentTests();
+    registerPortedRuleTests();
 
     // All cases write into one temp project. Two paths that differ only in
     // case are one file on macOS but two on Linux, where TypeScript then

@@ -8,6 +8,7 @@ import jsxNoDuplicatePropsRule from "./rules/jsx_no_duplicate_props.mjs";
 import { jsxNoScriptUrlRule } from "./rules/jsx_no_script_url.mjs";
 import jsxNoUndefRule from "./rules/jsx_no_undef.mjs";
 import { jsxUsesVarsRule } from "./rules/jsx_uses_vars.mjs";
+import { noAccessorAsPropRule } from "./rules/no_accessor_as_prop.mjs";
 import { noArrayHandlersRule } from "./rules/no_array_handlers.mjs";
 import noCleanupInEffectApplyRule from "./rules/no_cleanup_in_effect_apply.mjs";
 import noDestructureRule from "./rules/no_destructure.mjs";
@@ -55,6 +56,7 @@ const extendedPlugin = {
         "jsx-no-script-url": jsxNoScriptUrlRule,
         "jsx-no-undef": jsxNoUndefRule,
         "jsx-uses-vars": jsxUsesVarsRule,
+        "no-accessor-as-prop": noAccessorAsPropRule,
         "no-array-handlers": noArrayHandlersRule,
         "no-cleanup-in-effect-apply": noCleanupInEffectApplyRule,
         "no-destructure": noDestructureRule,

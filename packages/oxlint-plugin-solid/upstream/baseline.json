@@ -57,6 +57,12 @@
         "missed": [],
         "parseError": []
     },
+    "no-accessor-as-prop": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "no-array-handlers": {
         "falsePositive": [],
         "fix": [],

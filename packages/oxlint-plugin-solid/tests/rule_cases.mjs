@@ -9,6 +9,7 @@ const expectedRuleIds = Object.freeze([
     "jsx-no-script-url",
     "jsx-no-undef",
     "jsx-uses-vars",
+    "no-accessor-as-prop",
     "no-array-handlers",
     "no-cleanup-in-effect-apply",
     "no-destructure",
@@ -1315,6 +1316,83 @@ ${"     * a block comment line\n".repeat(10)}
     })
 ]);
 
+// Rules ported from eslint-plugin-solid 0.20.1 after the first port. Each case
+// turns its rule on, `report` is a fragment of the message or null for
+// silence; `fix` and `suggestion` are fragments of the source after `--fix`
+// and `--fix-suggestions`.
+const portedRuleCases = Object.freeze([
+    Object.freeze({
+        code: `import { createOptimistic } from "solid-js";
+
+export const View = () => {
+    const [saved] = createOptimistic("draft");
+    return <input value={saved} />;
+};
+`,
+        name: "an optimistic accessor as a value",
+        report: "'value' expects a value, but 'saved' is a signal accessor. Fix: call it, `value={saved()}`.",
+        ruleId: "no-accessor-as-prop",
+        suggestion: "<input value={saved()} />"
+    }),
+    Object.freeze({
+        code: `import { createSignal as signal } from "solid-js";
+
+export const View = () => {
+    const [count] = signal(0);
+    return <div title={count} />;
+};
+`,
+        name: "an aliased createSignal",
+        report: "'title' expects a value, but 'count' is a signal accessor.",
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `function label(): string {
+    return "hi";
+}
+
+export const View = () => <div title={label} />;
+`,
+        name: "a function declaration as a value",
+        report: "'title' expects a value, but this is a function",
+        ruleId: "no-accessor-as-prop",
+        suggestion: "<div title={label()} />"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "other-signals";
+
+export const View = () => {
+    const [count] = createSignal(0);
+    return <div title={count} />;
+};
+`,
+        name: "createSignal from another library",
+        report: null,
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+declare function tooltip(el: HTMLElement): void;
+
+export const View = () => {
+    const [count, setCount] = createSignal(0);
+    return (
+        <button
+            on:click={() => setCount(count() + 1)}
+            onclick={() => setCount(0)}
+            ref={tooltip}
+            title={count()}
+        />
+    );
+};
+`,
+        name: "handlers, refs and called accessors",
+        report: null,
+        ruleId: "no-accessor-as-prop"
+    })
+]);
+
 export {
     filenameCases,
     functionSizeCases,
@@ -1326,6 +1404,7 @@ export {
     noDestructureFixCases,
     preferArrowDiagnosticCases,
     preferArrowFixCases,
+    portedRuleCases,
     preferShowCases,
     refFixCases,
     refSilentCases,
