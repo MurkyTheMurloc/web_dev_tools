@@ -1834,6 +1834,17 @@ export { equalFn };
     Object.freeze({
         code: `import { equalFn } from "solid-js";
 
+export const same = equalFn(1, 1);
+export { type equalFn };
+`,
+        fix: "export { type isEqual as equalFn };",
+        name: "a rename keeps a type-only export specifier",
+        report: "`equalFn` was renamed to `isEqual` in Solid 2.0",
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { equalFn } from "solid-js";
+
 export const check = (isEqual: boolean) => isEqual && equalFn(1, 2);
 `,
         fix: [

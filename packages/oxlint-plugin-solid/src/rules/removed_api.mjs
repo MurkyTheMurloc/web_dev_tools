@@ -250,9 +250,13 @@ export const removedApiRule = {
                     parent.type === "ExportSpecifier" &&
                     parent.exported.range[0] === parent.local.range[0]
                 ) {
-                    // `export { equalFn }` keeps its public name.
+                    // `export { equalFn }` keeps its public name, and
+                    // `export { type equalFn }` its `type`.
                     fixes.push(
-                        fixer.replaceText(parent, `${replacement} as ${name}`)
+                        fixer.replaceText(
+                            identifier,
+                            `${replacement} as ${name}`
+                        )
                     );
                 } else {
                     fixes.push(fixer.replaceText(identifier, replacement));
