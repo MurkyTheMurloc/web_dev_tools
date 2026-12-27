@@ -53,8 +53,12 @@ export const preferStructuredClassRule = {
     create(context) {
         const sourceCode = getSourceCode(context);
 
-        // `"base " + (cond ? "cls" : "")` -> `["base", cond && "cls"]`; null
-        // for every other shape.
+        // `"btn primary " + (cond ? "on" : "")` -> `["btn", "primary", { on:
+        // cond }]`; null for every other shape. The object form keeps the
+        // condition's truthiness (`0` toggles off, never becomes class "0")
+        // and needs no parentheses. The base must end in whitespace and the
+        // toggled class be one token, or the split would change the classes:
+        // `"btn-" + (on ? "x" : "")` is the one class `btn-x`.
         const simpleArrayForm = (expression) => {
             if (
                 expression.type !== "BinaryExpression" ||
@@ -65,17 +69,23 @@ export const preferStructuredClassRule = {
             const { left, right } = expression;
             if (
                 !isStringLiteral(left) ||
+                !/\S\s$/u.test(left.value) ||
                 right.type !== "ConditionalExpression" ||
+                // `(a, b) ? …` would lose its parentheses in the object.
+                right.test.type === "SequenceExpression" ||
                 !isStringLiteral(right.alternate) ||
-                right.alternate.value !== ""
+                right.alternate.value !== "" ||
+                !isStringLiteral(right.consequent) ||
+                !/^\S+$/u.test(right.consequent.value)
             ) {
                 return null;
             }
-            const base = left.value.trim();
-            if (!base) {
-                return null;
-            }
-            return `[${JSON.stringify(base)}, ${sourceCode.getText(right.test)} && ${sourceCode.getText(right.consequent)}]`;
+            const classes = left.value.trim().split(/\s+/u);
+            const toggled = right.consequent.value;
+            const key = /^[A-Za-z_$][\w$]*$/u.test(toggled)
+                ? toggled
+                : JSON.stringify(toggled);
+            return `[${classes.map((name) => JSON.stringify(name)).join(", ")}, { ${key}: ${sourceCode.getText(right.test)} }]`;
         };
 
         return {

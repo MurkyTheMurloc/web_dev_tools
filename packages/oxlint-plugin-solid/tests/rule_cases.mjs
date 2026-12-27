@@ -664,7 +664,8 @@ export const View = () => {
 };
 `,
         rules: { "solid/prefer-structured-class": "error" },
-        message: 'Fix: `class={["btn", active() && "active"]}`.',
+        message: 'Fix: `class={["btn", { active: active() }]}`.',
+        suggestion: 'class={["btn", { active: active() }]}',
         ruleId: "prefer-structured-class"
     }),
     Object.freeze({
@@ -1968,6 +1969,44 @@ export const View = (props: { keyed?: boolean }) => {
         name: "keyed after a spread overrides it",
         report: null,
         ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [count] = createSignal(0);
+    return <div class={"btn " + (count() ? "has-items" : "")} />;
+};
+`,
+        name: "a count as the condition",
+        report: 'Fix: `class={["btn", { "has-items": count() }]}`.',
+        ruleId: "prefer-structured-class",
+        suggestion: '<div class={["btn", { "has-items": count() }]} />'
+    }),
+    Object.freeze({
+        code: `declare const a: () => boolean;
+declare const b: () => boolean;
+
+export const View = () => {
+    return <div class={"btn primary " + (a() || b() ? "on" : "")} />;
+};
+`,
+        name: "an || condition and two base classes",
+        report: "prefer-structured-class",
+        ruleId: "prefer-structured-class",
+        suggestion: '<div class={["btn", "primary", { on: a() || b() }]} />'
+    }),
+    Object.freeze({
+        code: `declare const active: () => boolean;
+
+export const View = () => {
+    return <div class={"btn-" + (active() ? "on" : "")} />;
+};
+`,
+        name: "a class built across the concatenation",
+        report: 'Fix: `class={["btn", { active: active() }]}`.',
+        ruleId: "prefer-structured-class",
+        suggestion: null
     })
 ]);
 
