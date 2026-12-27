@@ -53,6 +53,14 @@ Aktuell sind enthalten:
   `keyed`, wenn es nur den Default wiederholt (`<For keyed>`,
   `<Show keyed={false}>`, `<Match keyed={false}>`), und entfernt es per `--fix`.
   Eine lokale Komponente gleichen Namens bleibt unberuehrt.
+- `solid/action-yield-after-await` aus eslint-plugin-solid 0.20.1: in
+  `action(async function* () { ... })` laeuft der Code nach einem `await`
+  ausserhalb der Transaktion der Action, bis ein nacktes `yield;` sie wieder
+  betritt. Gemeldet wird jedes `await` ohne direkt folgendes `yield;` (erlaubt
+  ist auch `yield await x`); bei einer einfachen Anweisung
+  (`const r = await api();`) fuegt `--fix` das `yield;` ein. Erkannt wird nur
+  `action` aus `solid-js` oder `@solidjs/*`, nicht Upstreams
+  `settings.solid.moduleSources`.
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)

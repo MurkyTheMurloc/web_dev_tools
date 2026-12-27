@@ -30,7 +30,11 @@ export const BASELINE_PATH = join(PACKAGE_DIR, "upstream/baseline.json");
 // reactivity's "missed" cases include upstream's read-after-await and
 // single-function createEffect cases on purpose: reactive-async and
 // no-single-arg-create-effect report those, so reactivity does not.
+// action-yield-after-await misses the two cases that import `action` from
+// "my-renderer" through `settings.solid.moduleSources`: the plugin assumes
+// Solid 2.0 and only knows solid-js and @solidjs/*, no other module sources.
 export const RULE_PAIRS = {
+    "action-yield-after-await": "action-yield-after-await",
     "components-return-once": "components-return-once",
     "event-handlers": "event-handlers",
     imports: "imports",

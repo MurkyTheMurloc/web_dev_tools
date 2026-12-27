@@ -1,4 +1,5 @@
 const expectedRuleIds = Object.freeze([
+    "action-yield-after-await",
     "components-return-once",
     "event-handlers",
     "filename-matches-export",
@@ -1440,6 +1441,74 @@ export const View = () => {
         name: "a local component that shadows Solid's import",
         report: null,
         ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { action, createOptimisticStore } from "solid-js";
+
+declare function saveTodo(title: string): Promise<{ id: string }>;
+
+const [todos, setTodos] = createOptimisticStore<{ id: string }[]>([]);
+
+export const addTodo = action(async function* (title: string) {
+    const saved = await saveTodo(title);
+    setTodos((draft) => {
+        draft.push(saved);
+    });
+});
+export const count = () => todos.length;
+`,
+        fix: "const saved = await saveTodo(title); yield;",
+        name: "a store write right after the await",
+        report: "Code after this `await` runs outside the action's transaction. Fix: put a bare `yield;` right after the statement",
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action } from "solid-js";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = action(async function* (title: string) {
+    setLast(await saveTodo(title));
+    yield;
+});
+`,
+        fix: "setLast(await saveTodo(title));\n    yield;",
+        name: "a write that takes the awaited value, no fix",
+        report: "Code after this `await` runs outside the action's transaction.",
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action as act } from "solid-js";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = act(async function* (title: string) {
+    const id = await saveTodo(title);
+    yield;
+    setLast(id);
+    const again = yield await saveTodo(id);
+    setLast(String(again));
+});
+`,
+        name: "a bare yield after the await and a yielded await",
+        report: null,
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action } from "./my_actions";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = action(async function* (title: string) {
+    setLast(await saveTodo(title));
+});
+`,
+        name: "an action from another module",
+        report: null,
+        ruleId: "action-yield-after-await"
     })
 ]);
 

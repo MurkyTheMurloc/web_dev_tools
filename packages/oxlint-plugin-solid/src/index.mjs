@@ -1,3 +1,4 @@
+import { actionYieldAfterAwaitRule } from "./rules/action_yield_after_await.mjs";
 import componentsReturnOnceRule from "./rules/components_return_once.mjs";
 import eventHandlersRule from "./rules/event_handlers.mjs";
 import filenameMatchesExportRule from "./rules/filename_matches_export.mjs";
@@ -47,6 +48,7 @@ const extendedPlugin = {
         version: "0.14.5"
     },
     rules: {
+        "action-yield-after-await": actionYieldAfterAwaitRule,
         "components-return-once": componentsReturnOnceRule,
         "event-handlers": eventHandlersRule,
         "filename-matches-export": filenameMatchesExportRule,

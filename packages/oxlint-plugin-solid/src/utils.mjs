@@ -192,9 +192,9 @@ export function createNameMatcher(patterns) {
 // Solid 2.0 split the runtime across packages: `solid-js` keeps the core and
 // the store APIs, while `@solidjs/web`, `@solidjs/h`, `@solidjs/html` and
 // `@solidjs/universal` own the renderers. Match both layouts.
-export function trackImports(
-    fromModule = /^(?:solid-js|@solidjs\/[a-z-]+)(?:\/|$)/
-) {
+export const SOLID_SOURCE_REGEX = /^(?:solid-js|@solidjs\/[a-z-]+)(?:\/|$)/;
+
+export function trackImports(fromModule = SOLID_SOURCE_REGEX) {
     const importMap = new Map();
 
     function handleImportDeclaration(node) {
