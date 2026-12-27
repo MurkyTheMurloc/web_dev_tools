@@ -50,6 +50,10 @@ Aktuell sind enthalten:
   bei `false`, statt `"false"` zu schreiben) und `solid/prefer-structured-class`
   (meldet von Hand gebaute Klassen-Strings wie `"btn " + (active() ? "on" : "")`
   an `class`; Solid 2.0 nimmt Arrays und Objekte und schaltet einzelne Klassen)
+  und `solid/removed-api` (meldet Solid-1.x-APIs, die 2.0 entfernt oder
+  umbenannt hat, etwa `createResource`, `onMount`, `Suspense`, `solid-js/web`,
+  `solid-js/store` und `<Ctx.Provider>`, mit der 2.0-Form im `Fix:`; `classList`
+  meldet weiter `solid/prefer-class-object`)
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)

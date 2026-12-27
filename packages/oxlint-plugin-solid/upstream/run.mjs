@@ -27,6 +27,8 @@ export const BASELINE_PATH = join(PACKAGE_DIR, "upstream/baseline.json");
 
 // Our rule name -> upstream rule name, for every rule both plugins have.
 // jsx-uses-vars is left out: upstream tests it through core no-unused-vars.
+// removed-api's classList cases are missed on purpose: prefer-class-object
+// reports (and fixes) `classList`, and two rules never report one thing.
 // reactivity's "missed" cases include upstream's read-after-await and
 // single-function createEffect cases on purpose: reactive-async and
 // no-single-arg-create-effect report those, so reactivity does not.
@@ -54,6 +56,7 @@ export const RULE_PAIRS = {
     "prefer-show": "prefer-show",
     "prefer-structured-class": "prefer-structured-class",
     reactivity: "reactivity",
+    "removed-api": "removed-api",
     "self-closing-comp": "self-closing-comp",
     "style-prop": "style-prop",
     "validate-jsx-nesting": "validate-jsx-nesting"

@@ -15,7 +15,8 @@ const SUGGESTION_LABELS = new Set([
     "no-react-deps.useOnSettled",
     "prefer-ref-shorthand.useCallback",
     "prefer-show.useShow",
-    "prefer-structured-class.useStructuredForm"
+    "prefer-structured-class.useStructuredForm",
+    "removed-api.applyRename"
 ]);
 
 const messages = Object.entries(plugin.rules).flatMap(([rule, definition]) => {

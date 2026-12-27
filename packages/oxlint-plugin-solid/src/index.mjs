@@ -35,6 +35,7 @@ import preferShowRule from "./rules/prefer_show.mjs";
 import { preferStructuredClassRule } from "./rules/prefer_structured_class.mjs";
 import { reactiveAsyncRule } from "./rules/reactive_async.mjs";
 import reactivityRule from "./rules/reactivity.mjs";
+import { removedApiRule } from "./rules/removed_api.mjs";
 import selfClosingCompRule from "./rules/self_closing_comp.mjs";
 import { strictVoidReturnRule } from "./rules/strict_void_return.mjs";
 import stylePropRule from "./rules/style_prop.mjs";
@@ -85,6 +86,7 @@ const extendedPlugin = {
         "prefer-structured-class": preferStructuredClassRule,
         "reactive-async": reactiveAsyncRule,
         reactivity: reactivityRule,
+        "removed-api": removedApiRule,
         "self-closing-comp": selfClosingCompRule,
         "strict-void-return": strictVoidReturnRule,
         "style-prop": stylePropRule,

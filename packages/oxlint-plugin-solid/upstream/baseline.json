@@ -240,6 +240,15 @@
         ],
         "parseError": []
     },
+    "removed-api": {
+        "falsePositive": [],
+        "fix": ["invalid:removed-api.test.ts:270"],
+        "missed": [
+            "invalid:removed-api.test.ts:270",
+            "invalid:removed-api.test.ts:275"
+        ],
+        "parseError": []
+    },
     "self-closing-comp": {
         "falsePositive": [],
         "fix": [],
