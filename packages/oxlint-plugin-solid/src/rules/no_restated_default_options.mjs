@@ -58,6 +58,18 @@ export const noRestatedDefaultOptionsRule = {
                 ) {
                     return;
                 }
+                // After a spread, the prop overrides what the spread passes
+                // and restates nothing.
+                if (
+                    element.attributes
+                        .slice(0, element.attributes.indexOf(node))
+                        .some(
+                            (attribute) =>
+                                attribute.type === "JSXSpreadAttribute"
+                        )
+                ) {
+                    return;
+                }
                 const component = resolveComponent(element);
                 const prop = node.name.name;
                 if (

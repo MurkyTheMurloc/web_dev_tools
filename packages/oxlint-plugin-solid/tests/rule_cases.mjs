@@ -1954,6 +1954,20 @@ export const View = () => {
         report: "'value' expects a value, but 'late' is a signal accessor.",
         ruleId: "no-accessor-as-prop",
         suggestion: "<input value={late()} />"
+    }),
+    Object.freeze({
+        code: `import { Show } from "solid-js";
+
+declare const user: () => string | undefined;
+
+export const View = (props: { keyed?: boolean }) => {
+    return <Show {...props} when={user()} keyed={false} />;
+};
+`,
+        fix: "<Show {...props} when={user()} keyed={false} />",
+        name: "keyed after a spread overrides it",
+        report: null,
+        ruleId: "no-restated-default-options"
     })
 ]);
 
