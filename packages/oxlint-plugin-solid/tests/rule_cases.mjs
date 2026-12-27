@@ -2007,6 +2007,31 @@ export const View = () => {
         report: 'Fix: `class={["btn", { active: active() }]}`.',
         ruleId: "prefer-structured-class",
         suggestion: null
+    }),
+    Object.freeze({
+        code: `export function Poller(): () => void {
+    const timer = setInterval(() => console.log("poll"), 1000);
+    return () => clearInterval(timer);
+}
+`,
+        name: "a PascalCase factory without JSX",
+        report: null,
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `declare const on: () => boolean;
+
+export const clock = () => {
+    const timer = setInterval(() => console.log("tick"), 1000);
+    if (on()) {
+        return <button onClick={() => clearInterval(timer)}>stop</button>;
+    }
+    return null;
+};
+`,
+        name: "a lowercase component with JSX in a nested return",
+        report: "`setInterval` in the component body runs during setup",
+        ruleId: "prefer-onSettled-for-side-effects"
     })
 ]);
 

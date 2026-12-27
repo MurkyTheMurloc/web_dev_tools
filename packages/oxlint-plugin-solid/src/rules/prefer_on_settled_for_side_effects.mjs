@@ -5,12 +5,6 @@
 // runs client-side at the right time. `onCleanup` is never reported: it is
 // legitimate on its own, and a paired one is a symptom of setup work that
 // belongs in `onSettled`, not the offense.
-import {
-    findParent,
-    getFunctionName,
-    isFunctionNode,
-    isJSXElementOrFragment
-} from "../utils.mjs";
 
 const TIMER_CALLS = new Set(["setInterval", "setTimeout"]);
 const OBSERVER_CONSTRUCTORS = new Set([
@@ -20,22 +14,6 @@ const OBSERVER_CONSTRUCTORS = new Set([
     "ResizeObserver"
 ]);
 const LISTENER_TARGETS = new Set(["document", "window"]);
-
-/** PascalCase-named or returning JSX. */
-function isComponentLike(fn) {
-    if (getFunctionName(fn)?.match(/^[A-Z]/u)) {
-        return true;
-    }
-    if (fn.body.type !== "BlockStatement") {
-        return isJSXElementOrFragment(fn.body);
-    }
-    return fn.body.body.some((statement) => {
-        return (
-            statement.type === "ReturnStatement" &&
-            isJSXElementOrFragment(statement.argument)
-        );
-    });
-}
 
 export const preferOnSettledForSideEffectsRule = {
     meta: {
@@ -53,21 +31,46 @@ export const preferOnSettledForSideEffectsRule = {
     },
     defaultOptions: [],
     create(context) {
-        // Only calls made directly in a component body; the same call in
-        // onSettled, an effect or an event handler has another enclosing
-        // function.
-        function report(node, name) {
-            const enclosing = findParent(node, isFunctionNode);
-            if (enclosing && isComponentLike(enclosing)) {
-                context.report({
-                    data: { name },
-                    messageId: "sideEffectInBody",
-                    node
-                });
+        // Only calls made directly in a component body, a function with JSX
+        // of its own (nested returns included; a PascalCase name alone is
+        // not enough, `function Poller() { setInterval(…) }` is a factory).
+        // The same call in onSettled, an effect or an event handler has
+        // another enclosing function.
+        const functionStack = [];
+        const enterFunction = () => {
+            functionStack.push({ calls: [], hasJSX: false });
+        };
+        const exitFunction = () => {
+            const { calls, hasJSX } = functionStack.pop();
+            if (hasJSX) {
+                for (const { name, node } of calls) {
+                    context.report({
+                        data: { name },
+                        messageId: "sideEffectInBody",
+                        node
+                    });
+                }
             }
+        };
+        const markJSX = () => {
+            const current = functionStack.at(-1);
+            if (current) {
+                current.hasJSX = true;
+            }
+        };
+        function report(node, name) {
+            functionStack.at(-1)?.calls.push({ name, node });
         }
 
         return {
+            ArrowFunctionExpression: enterFunction,
+            "ArrowFunctionExpression:exit": exitFunction,
+            FunctionDeclaration: enterFunction,
+            "FunctionDeclaration:exit": exitFunction,
+            FunctionExpression: enterFunction,
+            "FunctionExpression:exit": exitFunction,
+            JSXElement: markJSX,
+            JSXFragment: markJSX,
             CallExpression(node) {
                 const { callee } = node;
                 if (
