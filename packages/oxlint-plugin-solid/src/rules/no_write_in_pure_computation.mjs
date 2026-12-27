@@ -12,7 +12,7 @@
 import { findVariable, getSourceCode } from "../compat.mjs";
 import {
     findParent,
-    getFunctionName,
+    isComponentShaped,
     isFunctionNode,
     trackImports
 } from "../utils.mjs";
@@ -76,24 +76,6 @@ function allowsOwnedWrite(context, init) {
                 ))
         );
     });
-}
-
-/**
- * Component-shaped, as in no-destructure and components-return-once: not
- * lowercase-named, not a render prop, and not a plain call argument unless the
- * callee is PascalCase (a HOC).
- */
-function isComponent(node) {
-    const parent = node.parent;
-    return (
-        !getFunctionName(node)?.match(/^[a-z]/u) &&
-        parent?.type !== "JSXExpressionContainer" &&
-        !(
-            parent?.type === "CallExpression" &&
-            parent.arguments.includes(node) &&
-            !parent.callee.name?.match(/^[A-Z]/u)
-        )
-    );
 }
 
 export default {
@@ -180,7 +162,7 @@ export default {
                 return;
             }
             pendingComponentWrites.delete(node);
-            if (!hasJSX || computations.has(node) || !isComponent(node)) {
+            if (!hasJSX || computations.has(node) || !isComponentShaped(node)) {
                 return;
             }
             for (const call of pending) {

@@ -54,7 +54,9 @@ Aktuell sind enthalten:
   `setInterval`/`setTimeout`, `window`-/`document.addEventListener` und Observer
   direkt im Component-Body, also in einer Funktion mit eigenem JSX, auch in
   verschachtelten Returns: sie laufen beim Setup, auch auf dem Server; sie
-  gehoeren in `onSettled`. Ein PascalCase-Name ohne JSX ist keine Komponente)
+  gehoeren in `onSettled`. Ein PascalCase-Name ohne JSX ist keine Komponente,
+  ein Handler oder ein `onSettled`-/Effect-Callback auch dann nicht, wenn er JSX
+  erzeugt)
 - `solid/no-accessor-as-prop` aus eslint-plugin-solid 0.20.1: meldet einen nicht
   aufgerufenen Accessor (`createSignal`, `createOptimistic`, `createMemo`,
   `createDeferred`, `children`) oder eine andere Funktion als Wert-Attribut

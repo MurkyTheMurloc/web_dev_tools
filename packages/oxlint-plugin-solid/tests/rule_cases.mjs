@@ -2016,9 +2016,47 @@ export const View = () => {
         ruleId: "prefer-onSettled-for-side-effects"
     }),
     Object.freeze({
+        code: `declare function toast(content: unknown): void;
+
+export const Save = () => {
+    return (
+        <button
+            onClick={() => {
+                toast(<span>saved</span>);
+                setTimeout(() => toast(null), 3000);
+            }}
+        >
+            save
+        </button>
+    );
+};
+`,
+        name: "a handler that creates JSX",
+        report: null,
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `import { onSettled } from "solid-js";
+import { render } from "@solidjs/web";
+
+export const Hotkeys = () => {
+    onSettled(() => {
+        const onKey = () => render(() => <p>key</p>, document.body);
+        window.addEventListener("keydown", onKey);
+        const help = <p>help</p>;
+        return () => window.removeEventListener("keydown", onKey);
+    });
+    return <p>hotkeys</p>;
+};
+`,
+        name: "an onSettled callback with JSX",
+        report: null,
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
         code: `declare const on: () => boolean;
 
-export const clock = () => {
+export const Clock = () => {
     const timer = setInterval(() => console.log("tick"), 1000);
     if (on()) {
         return <button onClick={() => clearInterval(timer)}>stop</button>;
@@ -2026,7 +2064,7 @@ export const clock = () => {
     return null;
 };
 `,
-        name: "a lowercase component with JSX in a nested return",
+        name: "a component with JSX only in a nested return",
         report: "`setInterval` in the component body runs during setup",
         ruleId: "prefer-onSettled-for-side-effects"
     }),

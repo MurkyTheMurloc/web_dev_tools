@@ -6,6 +6,8 @@
 // legitimate on its own, and a paired one is a symptom of setup work that
 // belongs in `onSettled`, not the offense.
 
+import { isComponentShaped } from "../utils.mjs";
+
 const TIMER_CALLS = new Set(["setInterval", "setTimeout"]);
 const OBSERVER_CONSTRUCTORS = new Set([
     "IntersectionObserver",
@@ -31,18 +33,18 @@ export const preferOnSettledForSideEffectsRule = {
     },
     defaultOptions: [],
     create(context) {
-        // Only calls made directly in a component body, a function with JSX
-        // of its own (nested returns included; a PascalCase name alone is
-        // not enough, `function Poller() { setInterval(…) }` is a factory).
-        // The same call in onSettled, an effect or an event handler has
-        // another enclosing function.
+        // Only calls made directly in a component body: a component-shaped
+        // function with JSX of its own (nested returns included; a PascalCase
+        // name alone is not enough, `function Poller() { setInterval(…) }` is
+        // a factory). A handler or an onSettled/effect callback is not one,
+        // even when it creates JSX (`toast(<span />)`).
         const functionStack = [];
         const enterFunction = () => {
             functionStack.push({ calls: [], hasJSX: false });
         };
-        const exitFunction = () => {
+        const exitFunction = (node) => {
             const { calls, hasJSX } = functionStack.pop();
-            if (hasJSX) {
+            if (hasJSX && isComponentShaped(node)) {
                 for (const { name, node } of calls) {
                     context.report({
                         data: { name },

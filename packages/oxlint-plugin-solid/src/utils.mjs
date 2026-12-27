@@ -141,6 +141,24 @@ export function getFunctionName(node) {
     return null;
 }
 
+/**
+ * Component-shaped, as in no-destructure and components-return-once: not
+ * lowercase-named, not a render prop, and not a plain call argument unless the
+ * callee is PascalCase (a HOC).
+ */
+export function isComponentShaped(node) {
+    const parent = node.parent;
+    return (
+        !getFunctionName(node)?.match(/^[a-z]/u) &&
+        parent?.type !== "JSXExpressionContainer" &&
+        !(
+            parent?.type === "CallExpression" &&
+            parent.arguments.includes(node) &&
+            !parent.callee.name?.match(/^[A-Z]/u)
+        )
+    );
+}
+
 export function findInScope(node, scope, predicate) {
     const foundNode = find(node, (innerNode) => {
         return innerNode === scope || predicate(innerNode);
