@@ -197,6 +197,12 @@
         "missed": [],
         "parseError": []
     },
+    "prefer-onSettled-for-side-effects": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "prefer-show": {
         "falsePositive": [],
         "fix": [

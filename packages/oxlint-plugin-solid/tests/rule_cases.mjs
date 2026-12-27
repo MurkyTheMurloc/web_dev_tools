@@ -31,6 +31,7 @@ const expectedRuleIds = Object.freeze([
     "prefer-class-object",
     "prefer-destructuring",
     "prefer-for",
+    "prefer-onSettled-for-side-effects",
     "prefer-ref-shorthand",
     "prefer-show",
     "reactive-async",
@@ -569,6 +570,17 @@ export const List = (props: { id: string }) => {
         rules: { "solid/no-store-mutation-outside-setter": "error" },
         message: "Fix: write the value inside the projection function",
         ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `export const Clock = () => {
+    const timer = setInterval(() => console.log("tick"), 1000);
+    return <button onClick={() => clearInterval(timer)}>stop</button>;
+};
+`,
+        rules: { "solid/prefer-onSettled-for-side-effects": "error" },
+        message:
+            "`setInterval` in the component body runs during setup, on the server too when rendering there",
+        ruleId: "prefer-onSettled-for-side-effects"
     })
 ]);
 
@@ -612,6 +624,26 @@ export const Counter = () => {
 };
 `,
         ruleId: "no-store-mutation-outside-setter"
+    }),
+    // Solid 2.0's split effect: the apply half runs after the DOM update,
+    // client-side, like onSettled.
+    Object.freeze({
+        name: "a timer in the apply half of createEffect",
+        code: `import { createEffect, createSignal } from "solid-js";
+
+export const Toast = () => {
+    const [message] = createSignal("saved");
+    createEffect(
+        () => message(),
+        (text) => {
+            const timer = setTimeout(() => console.log(text), 3000);
+            return () => clearTimeout(timer);
+        }
+    );
+    return <p>{message()}</p>;
+};
+`,
+        ruleId: "prefer-onSettled-for-side-effects"
     })
 ]);
 

@@ -51,6 +51,7 @@ export const RULE_PAIRS = {
     "no-write-in-pure-computation": "no-write-in-pure-computation",
     "prefer-class-object": "prefer-classlist",
     "prefer-for": "prefer-for",
+    "prefer-onSettled-for-side-effects": "prefer-onSettled-for-side-effects",
     "prefer-show": "prefer-show",
     reactivity: "reactivity",
     "self-closing-comp": "self-closing-comp",
