@@ -54,6 +54,23 @@ Aktuell sind enthalten:
   `setInterval`/`setTimeout`, `window`-/`document.addEventListener` und Observer
   direkt im Component-Body: sie laufen beim Setup, auch auf dem Server; sie
   gehoeren in `onSettled`)
+- `solid/no-accessor-as-prop` aus eslint-plugin-solid 0.20.1: meldet einen nicht
+  aufgerufenen Accessor (`createSignal`, `createOptimistic`, `createMemo`) oder
+  eine andere Funktion als Wert-Attribut eines DOM-Elements
+  (`<div title={count} />` rendert den Quelltext der Funktion); Vorschlag
+  `title={count()}`. `ref`, `children` und `on*` bleiben erlaubt.
+- `solid/no-restated-default-options` aus eslint-plugin-solid 0.20.1: meldet
+  `keyed`, wenn es nur den Default wiederholt (`<For keyed>`,
+  `<Show keyed={false}>`, `<Match keyed={false}>`), und entfernt es per `--fix`.
+  Eine lokale Komponente gleichen Namens bleibt unberuehrt.
+- `solid/action-yield-after-await` aus eslint-plugin-solid 0.20.1: in
+  `action(async function* () { ... })` laeuft der Code nach einem `await`
+  ausserhalb der Transaktion der Action, bis ein nacktes `yield;` sie wieder
+  betritt. Gemeldet wird jedes `await` ohne direkt folgendes `yield;` (erlaubt
+  ist auch `yield await x`); bei einer einfachen Anweisung
+  (`const r = await api();`) fuegt `--fix` das `yield;` ein. Erkannt wird nur
+  `action` aus `solid-js` oder `@solidjs/*`, nicht Upstreams
+  `settings.solid.moduleSources`.
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)

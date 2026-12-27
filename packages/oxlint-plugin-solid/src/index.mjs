@@ -1,3 +1,4 @@
+import { actionYieldAfterAwaitRule } from "./rules/action_yield_after_await.mjs";
 import componentsReturnOnceRule from "./rules/components_return_once.mjs";
 import eventHandlersRule from "./rules/event_handlers.mjs";
 import filenameMatchesExportRule from "./rules/filename_matches_export.mjs";
@@ -8,6 +9,7 @@ import jsxNoDuplicatePropsRule from "./rules/jsx_no_duplicate_props.mjs";
 import { jsxNoScriptUrlRule } from "./rules/jsx_no_script_url.mjs";
 import jsxNoUndefRule from "./rules/jsx_no_undef.mjs";
 import { jsxUsesVarsRule } from "./rules/jsx_uses_vars.mjs";
+import { noAccessorAsPropRule } from "./rules/no_accessor_as_prop.mjs";
 import { noArrayHandlersRule } from "./rules/no_array_handlers.mjs";
 import noCleanupInEffectApplyRule from "./rules/no_cleanup_in_effect_apply.mjs";
 import noDestructureRule from "./rules/no_destructure.mjs";
@@ -18,6 +20,7 @@ import noOwnedPrimitivesInRefRule from "./rules/no_owned_primitives_in_ref.mjs";
 import noProxyApisRule from "./rules/no_proxy_apis.mjs";
 import noReactDepsRule from "./rules/no_react_deps.mjs";
 import { noReactSpecificPropsRule } from "./rules/no_react_specific_props.mjs";
+import { noRestatedDefaultOptionsRule } from "./rules/no_restated_default_options.mjs";
 import { noServerImportInClientRule } from "./rules/no_server_import_in_client.mjs";
 import noSetterInEffectRule from "./rules/no_setter_in_effect.mjs";
 import noSingleArgCreateEffectRule from "./rules/no_single_arg_create_effect.mjs";
@@ -48,6 +51,7 @@ const extendedPlugin = {
         version: "0.14.5"
     },
     rules: {
+        "action-yield-after-await": actionYieldAfterAwaitRule,
         "components-return-once": componentsReturnOnceRule,
         "event-handlers": eventHandlersRule,
         "filename-matches-export": filenameMatchesExportRule,
@@ -58,6 +62,7 @@ const extendedPlugin = {
         "jsx-no-script-url": jsxNoScriptUrlRule,
         "jsx-no-undef": jsxNoUndefRule,
         "jsx-uses-vars": jsxUsesVarsRule,
+        "no-accessor-as-prop": noAccessorAsPropRule,
         "no-array-handlers": noArrayHandlersRule,
         "no-cleanup-in-effect-apply": noCleanupInEffectApplyRule,
         "no-destructure": noDestructureRule,
@@ -69,6 +74,7 @@ const extendedPlugin = {
         "no-proxy-apis": noProxyApisRule,
         "no-react-deps": noReactDepsRule,
         "no-react-specific-props": noReactSpecificPropsRule,
+        "no-restated-default-options": noRestatedDefaultOptionsRule,
         "no-setter-in-effect": noSetterInEffectRule,
         "no-server-import-in-client": noServerImportInClientRule,
         "no-single-arg-create-effect": noSingleArgCreateEffectRule,

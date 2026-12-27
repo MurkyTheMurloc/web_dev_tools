@@ -1,4 +1,16 @@
 {
+    "action-yield-after-await": {
+        "falsePositive": [],
+        "fix": [
+            "invalid:action-yield-after-await.test.ts:114",
+            "invalid:action-yield-after-await.test.ts:139"
+        ],
+        "missed": [
+            "invalid:action-yield-after-await.test.ts:114",
+            "invalid:action-yield-after-await.test.ts:139"
+        ],
+        "parseError": []
+    },
     "components-return-once": {
         "falsePositive": [],
         "fix": [],
@@ -54,6 +66,12 @@
     "jsx-no-undef": {
         "falsePositive": [],
         "fix": ["invalid:jsx-no-undef.test.ts:78"],
+        "missed": [],
+        "parseError": []
+    },
+    "no-accessor-as-prop": {
+        "falsePositive": [],
+        "fix": [],
         "missed": [],
         "parseError": []
     },
@@ -127,6 +145,12 @@
         "parseError": []
     },
     "no-react-specific-props": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
+    "no-restated-default-options": {
         "falsePositive": [],
         "fix": [],
         "missed": [],

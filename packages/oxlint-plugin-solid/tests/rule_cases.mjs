@@ -1,4 +1,5 @@
 const expectedRuleIds = Object.freeze([
+    "action-yield-after-await",
     "components-return-once",
     "event-handlers",
     "filename-matches-export",
@@ -9,6 +10,7 @@ const expectedRuleIds = Object.freeze([
     "jsx-no-script-url",
     "jsx-no-undef",
     "jsx-uses-vars",
+    "no-accessor-as-prop",
     "no-array-handlers",
     "no-cleanup-in-effect-apply",
     "no-destructure",
@@ -19,6 +21,7 @@ const expectedRuleIds = Object.freeze([
     "no-proxy-apis",
     "no-react-deps",
     "no-react-specific-props",
+    "no-restated-default-options",
     "no-server-import-in-client",
     "no-setter-in-effect",
     "no-single-arg-create-effect",
@@ -1500,6 +1503,200 @@ ${"     * a block comment line\n".repeat(10)}
     })
 ]);
 
+// Rules ported from eslint-plugin-solid 0.20.1 after the first port. Each case
+// turns its rule on, `report` is a fragment of the message or null for
+// silence; `fix` and `suggestion` are fragments of the source after `--fix`
+// and `--fix-suggestions`.
+const portedRuleCases = Object.freeze([
+    Object.freeze({
+        code: `import { createOptimistic } from "solid-js";
+
+export const View = () => {
+    const [saved] = createOptimistic("draft");
+    return <input value={saved} />;
+};
+`,
+        name: "an optimistic accessor as a value",
+        report: "'value' expects a value, but 'saved' is a signal accessor. Fix: call it, `value={saved()}`.",
+        ruleId: "no-accessor-as-prop",
+        suggestion: "<input value={saved()} />"
+    }),
+    Object.freeze({
+        code: `import { createSignal as signal } from "solid-js";
+
+export const View = () => {
+    const [count] = signal(0);
+    return <div title={count} />;
+};
+`,
+        name: "an aliased createSignal",
+        report: "'title' expects a value, but 'count' is a signal accessor.",
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `function label(): string {
+    return "hi";
+}
+
+export const View = () => <div title={label} />;
+`,
+        name: "a function declaration as a value",
+        report: "'title' expects a value, but this is a function",
+        ruleId: "no-accessor-as-prop",
+        suggestion: "<div title={label()} />"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "other-signals";
+
+export const View = () => {
+    const [count] = createSignal(0);
+    return <div title={count} />;
+};
+`,
+        name: "createSignal from another library",
+        report: null,
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+declare function tooltip(el: HTMLElement): void;
+
+export const View = () => {
+    const [count, setCount] = createSignal(0);
+    return (
+        <button
+            on:click={() => setCount(count() + 1)}
+            onclick={() => setCount(0)}
+            ref={tooltip}
+            title={count()}
+        />
+    );
+};
+`,
+        name: "handlers, refs and called accessors",
+        report: null,
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `import { Show as When } from "solid-js";
+
+declare const user: () => string | undefined;
+
+export const View = () => {
+    return (
+        <When when={user()} keyed={false}>
+            <p />
+        </When>
+    );
+};
+`,
+        fix: "<When when={user()} >",
+        name: "an aliased Show with keyed={false}",
+        report: "`keyed={false}` is already the default for `<When>`. Fix: remove it.",
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { For } from "solid-js";
+
+declare const items: () => string[];
+
+export const View = () => {
+    return (
+        <For each={items()} keyed={false}>
+            {(item) => <p>{item()}</p>}
+        </For>
+    );
+};
+`,
+        name: "a non-default keyed",
+        report: null,
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { Show } from "solid-js";
+
+declare const user: () => string | undefined;
+
+export const View = () => {
+    const Show = (props: { keyed?: boolean; when: unknown }) => <p>{String(props.when)}</p>;
+    return <Show when={user()} keyed={false} />;
+};
+`,
+        name: "a local component that shadows Solid's import",
+        report: null,
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { action, createOptimisticStore } from "solid-js";
+
+declare function saveTodo(title: string): Promise<{ id: string }>;
+
+const [todos, setTodos] = createOptimisticStore<{ id: string }[]>([]);
+
+export const addTodo = action(async function* (title: string) {
+    const saved = await saveTodo(title);
+    setTodos((draft) => {
+        draft.push(saved);
+    });
+});
+export const count = () => todos.length;
+`,
+        fix: "const saved = await saveTodo(title); yield;",
+        name: "a store write right after the await",
+        report: "Code after this `await` runs outside the action's transaction. Fix: put a bare `yield;` right after the statement",
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action } from "solid-js";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = action(async function* (title: string) {
+    setLast(await saveTodo(title));
+    yield;
+});
+`,
+        fix: "setLast(await saveTodo(title));\n    yield;",
+        name: "a write that takes the awaited value, no fix",
+        report: "Code after this `await` runs outside the action's transaction.",
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action as act } from "solid-js";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = act(async function* (title: string) {
+    const id = await saveTodo(title);
+    yield;
+    setLast(id);
+    const again = yield await saveTodo(id);
+    setLast(String(again));
+});
+`,
+        name: "a bare yield after the await and a yielded await",
+        report: null,
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action } from "./my_actions";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = action(async function* (title: string) {
+    setLast(await saveTodo(title));
+});
+`,
+        name: "an action from another module",
+        report: null,
+        ruleId: "action-yield-after-await"
+    })
+]);
+
 export {
     filenameCases,
     functionSizeCases,
@@ -1511,6 +1708,7 @@ export {
     noDestructureFixCases,
     preferArrowDiagnosticCases,
     preferArrowFixCases,
+    portedRuleCases,
     preferShowCases,
     refFixCases,
     refSilentCases,

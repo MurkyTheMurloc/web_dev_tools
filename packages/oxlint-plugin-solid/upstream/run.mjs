@@ -32,13 +32,18 @@ export const BASELINE_PATH = join(PACKAGE_DIR, "upstream/baseline.json");
 // no-single-arg-create-effect report those, so reactivity does not.
 // no-unused-signal misses upstream's settings.solid.moduleSources case on
 // purpose: only Solid 2.0's own packages count as Solid.
+// action-yield-after-await misses the two cases that import `action` from
+// "my-renderer" through `settings.solid.moduleSources`: the plugin assumes
+// Solid 2.0 and only knows solid-js and @solidjs/*, no other module sources.
 export const RULE_PAIRS = {
+    "action-yield-after-await": "action-yield-after-await",
     "components-return-once": "components-return-once",
     "event-handlers": "event-handlers",
     imports: "imports",
     "jsx-no-duplicate-props": "jsx-no-duplicate-props",
     "jsx-no-script-url": "jsx-no-script-url",
     "jsx-no-undef": "jsx-no-undef",
+    "no-accessor-as-prop": "no-accessor-as-prop",
     "no-array-handlers": "no-array-handlers",
     "no-destructure": "no-destructure",
     "no-innerhtml": "no-innerhtml",
@@ -46,6 +51,7 @@ export const RULE_PAIRS = {
     "no-proxy-apis": "no-proxy-apis",
     "no-react-deps": "no-react-deps",
     "no-react-specific-props": "no-react-specific-props",
+    "no-restated-default-options": "no-restated-default-options",
     "no-single-arg-create-effect": "no-single-arg-create-effect",
     "no-store-mutation-outside-setter": "no-store-mutation-outside-setter",
     "no-unassigned-vars": "no-unassigned-vars",
