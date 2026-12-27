@@ -531,8 +531,6 @@ export const View = () => {
             "`label` is read but never assigned, so it is always `undefined`. Fix: assign it before it is read, or, if it should hold an element, pass it as `ref={label}`.",
         ruleId: "no-unassigned-vars"
     }),
-    // The rules below are not in oxc-config's solid.jsonc yet; each case
-    // turns its rule on.
     Object.freeze({
         code: `import { createStore } from "solid-js";
 
@@ -541,7 +539,6 @@ export const Counter = () => {
     return <button onClick={() => store.count++}>{store.count}</button>;
 };
 `,
-        rules: { "solid/no-store-mutation-outside-setter": "error" },
         message:
             "Fix: mutate the draft inside the setter, `setStore((draft) => { … })`",
         ruleId: "no-store-mutation-outside-setter"
@@ -557,7 +554,6 @@ export const Todos = () => {
     return <button onClick={() => add("x")}>{todos.items.length}</button>;
 };
 `,
-        rules: { "solid/no-store-mutation-outside-setter": "error" },
         message: "Fix: mutate the draft inside the setter, `setTodos(",
         ruleId: "no-store-mutation-outside-setter"
     }),
@@ -574,7 +570,6 @@ export const List = (props: { id: string }) => {
     return <button onClick={clear}>{String(selected[props.id])}</button>;
 };
 `,
-        rules: { "solid/no-store-mutation-outside-setter": "error" },
         message: "Fix: write the value inside the projection function",
         ruleId: "no-store-mutation-outside-setter"
     }),
@@ -584,7 +579,6 @@ export const List = (props: { id: string }) => {
     return <button onClick={() => clearInterval(timer)}>stop</button>;
 };
 `,
-        rules: { "solid/prefer-onSettled-for-side-effects": "error" },
         message:
             "`setInterval` in the component body runs during setup, on the server too when rendering there",
         ruleId: "prefer-onSettled-for-side-effects"
@@ -597,7 +591,6 @@ export const Badge = () => {
     return <span>{label()}</span>;
 };
 `,
-        rules: { "solid/no-unused-signal": "error" },
         message:
             "This signal is never written, so its value never changes. Fix: replace it with a constant, `const label = () => value`",
         // --fix-suggestions applies the rewrite.
@@ -612,7 +605,6 @@ export const Menu = () => {
     return <button onClick={() => setOpen(true)}>menu</button>;
 };
 `,
-        rules: { "solid/no-unused-signal": "error" },
         message:
             "This signal is never read, so writing it has no effect. Fix: remove the signal",
         ruleId: "no-unused-signal"
@@ -627,7 +619,6 @@ export const Likes = () => {
     return <p>{likes.count}</p>;
 };
 `,
-        rules: { "solid/no-unused-signal": "error" },
         message: "This optimistic store is never written",
         ruleId: "no-unused-signal"
     }),
@@ -636,7 +627,6 @@ export const Likes = () => {
     return <div draggable={false} />;
 };
 `,
-        rules: { "solid/no-boolean-enumerated-attribute": "error" },
         message:
             '`draggable` is an enumerated attribute, not a boolean one: a boolean false removes the attribute, which behaves as "auto", not "false". Fix: `draggable="false"`.',
         ruleId: "no-boolean-enumerated-attribute"
@@ -650,7 +640,6 @@ export const View = () => {
     return <button aria-expanded={open() ? true : false} />;
 };
 `,
-        rules: { "solid/no-boolean-enumerated-attribute": "error" },
         message:
             'Fix: map the expression to its string tokens, `aria-expanded={(open() ? true : false) ? "true" : "false"}`.',
         ruleId: "no-boolean-enumerated-attribute"
@@ -663,7 +652,6 @@ export const View = () => {
     return <div class={"btn " + (active() ? "active" : "")} />;
 };
 `,
-        rules: { "solid/prefer-structured-class": "error" },
         message: 'Fix: `class={["btn", { active: active() }]}`.',
         suggestion: 'class={["btn", { active: active() }]}',
         ruleId: "prefer-structured-class"
@@ -675,7 +663,6 @@ export const View = () => {
     return <Suspense fallback={<p>…</p>}><p>ready</p></Suspense>;
 };
 `,
-        rules: { "solid/removed-api": "error" },
         message:
             "`Suspense` was removed in Solid 2.0; the import is a build error or `undefined`. Fix: use `<Loading fallback={…}>`, which renders the fallback while content is pending.",
         ruleId: "removed-api"
@@ -689,7 +676,6 @@ export const View = () => {
     return <Theme.Provider value="dark"><p>themed</p></Theme.Provider>;
 };
 `,
-        rules: { "solid/removed-api": "error" },
         message: "Fix: `<Theme value={…}>`.",
         ruleId: "removed-api"
     })
@@ -2058,6 +2044,29 @@ export const Todos = () => {
         name: "a mutation through a non-null assertion",
         report: "Fix: mutate the draft inside the setter",
         ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `export const View = () => {
+    return <div draggable spellcheck={false} />;
+};
+`,
+        fix: '<div draggable="true" spellcheck="false" />',
+        name: "boolean literals and a bare attribute",
+        report: "`draggable` is an enumerated attribute",
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        code: `declare const open: () => boolean;
+
+export const View = () => {
+    return <button aria-expanded={!open()} />;
+};
+`,
+        fix: null,
+        name: "a boolean expression as a suggestion",
+        report: "`aria-expanded` is an enumerated attribute",
+        ruleId: "no-boolean-enumerated-attribute",
+        suggestion: '<button aria-expanded={!open() ? "true" : "false"} />'
     })
 ]);
 
