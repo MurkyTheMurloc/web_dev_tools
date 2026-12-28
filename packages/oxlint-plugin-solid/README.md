@@ -44,6 +44,48 @@ Aktuell sind enthalten:
   teilen sich alle Requests diesen Zustand) und
   `solid/no-write-in-pure-computation` (meldet Setter in `createMemo`, in der
   Compute-Phase von `createEffect` und im Component-Body)
+- aus eslint-plugin-solid 0.20.1 ausserdem
+  `solid/no-store-mutation-outside-setter` (meldet Schreibzugriffe auf den
+  Read-Proxy eines Stores oder einer Projection, `store.count++`,
+  `store.items.push(x)`: Solid verwirft sie ohne Fehler; Aenderungen gehen nur
+  ueber den Draft im Setter), `solid/no-unused-signal` (meldet Signal-, Store-
+  und Optimistic-Tupel, deren Setter nie aufgerufen oder deren Wert nie gelesen
+  wird) und `solid/prefer-onSettled-for-side-effects` (meldet
+  `setInterval`/`setTimeout`, `window`-/`document.addEventListener` und Observer
+  direkt im Component-Body, also in einer Funktion mit eigenem JSX, auch in
+  verschachtelten Returns: sie laufen beim Setup, auch auf dem Server; sie
+  gehoeren in `onSettled`. Ein PascalCase-Name ohne JSX ist keine Komponente,
+  ein Handler oder ein `onSettled`-/Effect-Callback auch dann nicht, wenn er JSX
+  erzeugt)
+- `solid/no-accessor-as-prop` aus eslint-plugin-solid 0.20.1: meldet einen nicht
+  aufgerufenen Accessor (`createSignal`, `createOptimistic`, `createMemo`,
+  `createDeferred`, `children`) oder eine andere Funktion als Wert-Attribut
+  eines DOM-Elements (`<div title={count} />` rendert den Quelltext der
+  Funktion); Vorschlag `title={count()}`. Die Attribute `ref`, `children` und
+  `on*` bleiben erlaubt, ebenso ein lokal ueberschattetes `createSignal`.
+- `solid/no-restated-default-options` aus eslint-plugin-solid 0.20.1: meldet
+  `keyed`, wenn es nur den Default wiederholt (`<For keyed>`,
+  `<Show keyed={false}>`, `<Match keyed={false}>`), und entfernt es per `--fix`.
+  Eine lokale Komponente gleichen Namens bleibt unberuehrt, ebenso `keyed` nach
+  einem Spread (`<Show {...props} keyed={false}>` ueberschreibt `props.keyed`).
+- `solid/action-yield-after-await` aus eslint-plugin-solid 0.20.1: in
+  `action(async function* () { ... })` laeuft der Code nach einem `await`
+  ausserhalb der Transaktion der Action, bis ein nacktes `yield;` sie wieder
+  betritt. Gemeldet wird jedes `await` ohne direkt folgendes `yield;` (erlaubt
+  ist auch `yield await x`); bei einer einfachen Anweisung
+  (`const r = await api();`) fuegt `--fix` das `yield;` ein. Erkannt wird nur
+  `action` aus `solid-js` oder `@solidjs/*`, nicht Upstreams
+  `settings.solid.moduleSources`.
+- aus eslint-plugin-solid 0.20.1: `solid/no-boolean-enumerated-attribute`
+  (meldet `draggable={false}`, `aria-expanded={false}` und andere boolesche
+  Werte an Attributen, die String-Tokens erwarten: Solid entfernt das Attribut
+  bei `false`, statt `"false"` zu schreiben) und `solid/prefer-structured-class`
+  (meldet von Hand gebaute Klassen-Strings wie `"btn " + (active() ? "on" : "")`
+  an `class`; Solid 2.0 nimmt Arrays und Objekte und schaltet einzelne Klassen)
+  und `solid/removed-api` (meldet Solid-1.x-APIs, die 2.0 entfernt oder
+  umbenannt hat, etwa `createResource`, `onMount`, `Suspense`, `solid-js/web`,
+  `solid-js/store` samt Typ- und Namespace-Importen und `<Ctx.Provider>`, mit
+  der 2.0-Form im `Fix:`; `classList` meldet weiter `solid/prefer-class-object`)
 - `solid/init-declarations`, `solid/no-unassigned-vars` und
   `solid/prefer-ref-shorthand` fuer Refs (siehe unten)
 - `solid/filename-matches-export` fuer Dateinamen (siehe unten)
@@ -347,6 +389,31 @@ nicht sicher kann, bleibt es bei der Meldung ohne Fix:
   `<Show>`. Der Ternary wird umgeschrieben, `&&` nur als Vorschlag
   (`--fix-suggestions`): `{count() && <Badge />}` rendert bei `0` eine `0`,
   `<Show>` nichts.
+- `solid/removed-api`: `equalFn`/`getListener` werden per `--fix` zu
+  `isEqual`/`getObserver` samt aller Lesestellen; ein Shorthand bleibt
+  `{ equalFn: isEqual }`, ein Export `export { isEqual as equalFn }`. Kommt der
+  neue Name in der Datei schon vor (Import, Variable, Parameter), wird nur der
+  Import umbenannt, `import { isEqual as equalFn }`. Renames mit geaenderter
+  Semantik (`batch`, `onMount`, `mergeProps`, `unwrap`) gibt es nur als
+  Vorschlag, und Fix wie Vorschlag nur fuer Importe aus `solid-js`
+  (`@solidjs/web` exportiert `merge` nur als `mergeProps`). Ein Import aus
+  `solid-js/store` zieht per `--fix` nach `solid-js` um, wenn `solid-js` jeden
+  seiner Namen exportiert; `<Ctx.Provider>` wird zu `<Ctx>`, nicht bei einem
+  lokal ueberschatteten `createContext`.
+- `solid/no-restated-default-options`: entfernt `keyed`, nicht nach einem
+  Spread.
+- `solid/action-yield-after-await`: fuegt `yield;` nur nach einer einfachen
+  Anweisung ein.
+- `solid/no-boolean-enumerated-attribute`: ein Literal wird zum String-Token
+  (`draggable={false}` zu `draggable="false"`, nacktes `draggable` zu
+  `draggable="true"`); ein boolescher Ausdruck nur als Vorschlag,
+  `aria-expanded={open() ? "true" : "false"}`.
+- `solid/prefer-structured-class` und `solid/no-unused-signal`: nur Vorschlaege.
+  `"btn " + (on() ? "active" : "")` wird zu `["btn", { active: on() }]`, nicht
+  `on() && "active"` (bei `0` waere das die Klasse `0`, und `||`/`??` in der
+  Bedingung braeuchten Klammern); nur wenn der Basis-String auf Leerzeichen
+  endet und die Klasse ein Token ist (`"btn-" + …` ist eine Klasse).
+- `solid/no-accessor-as-prop`: `title={count()}` nur als Vorschlag.
 
 Ein typischer Fix-Fall:
 

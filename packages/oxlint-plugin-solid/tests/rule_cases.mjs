@@ -1,4 +1,5 @@
 const expectedRuleIds = Object.freeze([
+    "action-yield-after-await",
     "components-return-once",
     "event-handlers",
     "filename-matches-export",
@@ -9,7 +10,9 @@ const expectedRuleIds = Object.freeze([
     "jsx-no-script-url",
     "jsx-no-undef",
     "jsx-uses-vars",
+    "no-accessor-as-prop",
     "no-array-handlers",
+    "no-boolean-enumerated-attribute",
     "no-cleanup-in-effect-apply",
     "no-destructure",
     "no-innerhtml",
@@ -19,21 +22,27 @@ const expectedRuleIds = Object.freeze([
     "no-proxy-apis",
     "no-react-deps",
     "no-react-specific-props",
+    "no-restated-default-options",
     "no-server-import-in-client",
     "no-setter-in-effect",
     "no-single-arg-create-effect",
+    "no-store-mutation-outside-setter",
     "no-unassigned-vars",
     "no-unknown-namespaces",
     "no-untracked-effect-read",
+    "no-unused-signal",
     "no-write-in-pure-computation",
     "prefer-arrow-components",
     "prefer-class-object",
     "prefer-destructuring",
     "prefer-for",
+    "prefer-onSettled-for-side-effects",
     "prefer-ref-shorthand",
     "prefer-show",
+    "prefer-structured-class",
     "reactive-async",
     "reactivity",
+    "removed-api",
     "self-closing-comp",
     "strict-void-return",
     "style-prop",
@@ -521,6 +530,304 @@ export const View = () => {
         message:
             "`label` is read but never assigned, so it is always `undefined`. Fix: assign it before it is read, or, if it should hold an element, pass it as `ref={label}`.",
         ruleId: "no-unassigned-vars"
+    }),
+    Object.freeze({
+        code: `import { createStore } from "solid-js";
+
+export const Counter = () => {
+    const [store] = createStore({ count: 0 });
+    return <button onClick={() => store.count++}>{store.count}</button>;
+};
+`,
+        message:
+            "Fix: mutate the draft inside the setter, `setStore((draft) => { … })`",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    // Solid 2.0's createOptimisticStore hands out the same read proxy;
+    // upstream only knows createStore.
+    Object.freeze({
+        code: `import { createOptimisticStore } from "solid-js";
+
+export const Todos = () => {
+    const [todos, setTodos] = createOptimisticStore({ items: [] as string[] });
+    const add = (item: string) => todos.items.push(item);
+    return <button onClick={() => add("x")}>{todos.items.length}</button>;
+};
+`,
+        message: "Fix: mutate the draft inside the setter, `setTodos(",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `import { createProjection } from "solid-js";
+
+export const List = (props: { id: string }) => {
+    const selected = createProjection<Record<string, boolean>>((draft) => {
+        draft[props.id] = true;
+    }, {});
+    const clear = () => {
+        delete selected[props.id];
+    };
+    return <button onClick={clear}>{String(selected[props.id])}</button>;
+};
+`,
+        message: "Fix: write the value inside the projection function",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `export const Clock = () => {
+    const timer = setInterval(() => console.log("tick"), 1000);
+    return <button onClick={() => clearInterval(timer)}>stop</button>;
+};
+`,
+        message:
+            "`setInterval` in the component body runs during setup, on the server too when rendering there",
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const Badge = () => {
+    const [label, setLabel] = createSignal("new");
+    return <span>{label()}</span>;
+};
+`,
+        message:
+            "This signal is never written, so its value never changes. Fix: replace it with a constant, `const label = () => value`",
+        // --fix-suggestions applies the rewrite.
+        suggestion: 'const label = () => "new";',
+        ruleId: "no-unused-signal"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const Menu = () => {
+    const [open, setOpen] = createSignal(false);
+    return <button onClick={() => setOpen(true)}>menu</button>;
+};
+`,
+        message:
+            "This signal is never read, so writing it has no effect. Fix: remove the signal",
+        ruleId: "no-unused-signal"
+    }),
+    // Solid 2.0's createOptimisticStore; upstream only knows createSignal,
+    // createStore and createOptimistic.
+    Object.freeze({
+        code: `import { createOptimisticStore } from "solid-js";
+
+export const Likes = () => {
+    const [likes] = createOptimisticStore({ count: 0 });
+    return <p>{likes.count}</p>;
+};
+`,
+        message: "This optimistic store is never written",
+        ruleId: "no-unused-signal"
+    }),
+    Object.freeze({
+        code: `export const View = () => {
+    return <div draggable={false} />;
+};
+`,
+        message:
+            '`draggable` is an enumerated attribute, not a boolean one: a boolean false removes the attribute, which behaves as "auto", not "false". Fix: `draggable="false"`.',
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        // Not in upstream: a ternary between booleans is boolean, too.
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [open] = createSignal(false);
+    return <button aria-expanded={open() ? true : false} />;
+};
+`,
+        message:
+            'Fix: map the expression to its string tokens, `aria-expanded={(open() ? true : false) ? "true" : "false"}`.',
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [active] = createSignal(false);
+    return <div class={"btn " + (active() ? "active" : "")} />;
+};
+`,
+        message: 'Fix: `class={["btn", { active: active() }]}`.',
+        suggestion: 'class={["btn", { active: active() }]}',
+        ruleId: "prefer-structured-class"
+    }),
+    Object.freeze({
+        code: `import { Suspense } from "solid-js";
+
+export const View = () => {
+    return <Suspense fallback={<p>…</p>}><p>ready</p></Suspense>;
+};
+`,
+        message:
+            "`Suspense` was removed in Solid 2.0; the import is a build error or `undefined`. Fix: use `<Loading fallback={…}>`, which renders the fallback while content is pending.",
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { createContext } from "solid-js";
+
+const Theme = createContext("light");
+
+export const View = () => {
+    return <Theme.Provider value="dark"><p>themed</p></Theme.Provider>;
+};
+`,
+        message: "Fix: `<Theme value={…}>`.",
+        ruleId: "removed-api"
+    })
+]);
+
+// Code a rule must leave alone; `ruleId` is turned on for the case.
+const silentRuleCases = Object.freeze([
+    Object.freeze({
+        name: "a draft mutation inside the store setter",
+        code: `import { createStore } from "solid-js";
+
+export const Counter = () => {
+    const [store, setStore] = createStore({ count: 0 });
+    return (
+        <button
+            onClick={() =>
+                setStore((draft) => {
+                    draft.count++;
+                })
+            }
+        >
+            {store.count}
+        </button>
+    );
+};
+`,
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        name: "a local createStore that shadows Solid's import",
+        code: `import { createStore } from "solid-js";
+
+const plainTuple = <T,>(value: T): [T] => [value];
+
+export const Counter = () => {
+    const [store] = createStore({ count: 0 });
+    const bump = (createStore: typeof plainTuple) => {
+        const [plain] = createStore({ count: 0 });
+        plain.count++;
+        return plain.count;
+    };
+    return <p>{store.count + bump(plainTuple)}</p>;
+};
+`,
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    // Solid 2.0's split effect: the apply half runs after the DOM update,
+    // client-side, like onSettled.
+    Object.freeze({
+        name: "a timer in the apply half of createEffect",
+        code: `import { createEffect, createSignal } from "solid-js";
+
+export const Toast = () => {
+    const [message] = createSignal("saved");
+    createEffect(
+        () => message(),
+        (text) => {
+            const timer = setTimeout(() => console.log(text), 3000);
+            return () => clearTimeout(timer);
+        }
+    );
+    return <p>{message()}</p>;
+};
+`,
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        name: "a local createSignal that shadows Solid's import",
+        code: `import { createSignal } from "solid-js";
+
+const constant = <T,>(value: T): [() => T] => [() => value];
+
+export const Badge = () => {
+    const [count, setCount] = createSignal(0);
+    const label = (createSignal: typeof constant) => {
+        const [text] = createSignal("new");
+        return text();
+    };
+    return (
+        <button onClick={() => setCount(count() + 1)}>{label(constant)}</button>
+    );
+};
+`,
+        ruleId: "no-unused-signal"
+    }),
+    Object.freeze({
+        name: "string tokens and a dynamic value",
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [mode] = createSignal<"true" | "false">("true");
+    return <div draggable={mode()} aria-disabled={false} spellcheck />;
+};
+`,
+        rules: { "solid/no-boolean-enumerated-attribute": "error" },
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        name: "the array and object forms",
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [active] = createSignal(false);
+    return (
+        <ul class={["list", { active: active() }]}>
+            <li class={{ item: true, active: active() }} />
+        </ul>
+    );
+};
+`,
+        rules: { "solid/prefer-structured-class": "error" },
+        ruleId: "prefer-structured-class"
+    }),
+    Object.freeze({
+        name: "the Solid 2.0 APIs",
+        code: `import { createContext, Errored, Loading, merge, onSettled } from "solid-js";
+import { renderToStream } from "@solidjs/web";
+
+const Theme = createContext("light");
+
+export const stream = renderToStream;
+
+export const View = (props: { title?: string }) => {
+    const local = merge({ title: "Home" }, props);
+    onSettled(() => undefined);
+    return (
+        <Theme value="dark">
+            <Errored fallback={<p>failed</p>}>
+                <Loading fallback={<p>…</p>}>{local.title}</Loading>
+            </Errored>
+        </Theme>
+    );
+};
+`,
+        rules: { "solid/removed-api": "error" },
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        name: "a class picked from a value",
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [kind] = createSignal("primary");
+    return (
+        <div>
+            <button class={\`btn-\${kind()}\`} />
+            <button class={"btn " + kind()} />
+        </div>
+    );
+};
+`,
+        ruleId: "prefer-structured-class"
     })
 ]);
 
@@ -1315,6 +1622,503 @@ ${"     * a block comment line\n".repeat(10)}
     })
 ]);
 
+// Rules ported from eslint-plugin-solid 0.20.1 after the first port. Each case
+// turns its rule on, `report` is a fragment of the message or null for
+// silence; `fix` and `suggestion` are fragments (one or a list) of the source
+// after `--fix` and `--fix-suggestions`, or null when it stays unchanged.
+const portedRuleCases = Object.freeze([
+    Object.freeze({
+        code: `import { createOptimistic } from "solid-js";
+
+export const View = () => {
+    const [saved] = createOptimistic("draft");
+    return <input value={saved} />;
+};
+`,
+        name: "an optimistic accessor as a value",
+        report: "'value' expects a value, but 'saved' is a signal accessor. Fix: call it, `value={saved()}`.",
+        ruleId: "no-accessor-as-prop",
+        suggestion: "<input value={saved()} />"
+    }),
+    Object.freeze({
+        code: `import { createSignal as signal } from "solid-js";
+
+export const View = () => {
+    const [count] = signal(0);
+    return <div title={count} />;
+};
+`,
+        name: "an aliased createSignal",
+        report: "'title' expects a value, but 'count' is a signal accessor.",
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `function label(): string {
+    return "hi";
+}
+
+export const View = () => <div title={label} />;
+`,
+        name: "a function declaration as a value",
+        report: "'title' expects a value, but this is a function",
+        ruleId: "no-accessor-as-prop",
+        suggestion: "<div title={label()} />"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "other-signals";
+
+export const View = () => {
+    const [count] = createSignal(0);
+    return <div title={count} />;
+};
+`,
+        name: "createSignal from another library",
+        report: null,
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+declare function tooltip(el: HTMLElement): void;
+
+export const View = () => {
+    const [count, setCount] = createSignal(0);
+    return (
+        <button
+            on:click={() => setCount(count() + 1)}
+            onclick={() => setCount(0)}
+            ref={tooltip}
+            title={count()}
+        />
+    );
+};
+`,
+        name: "handlers, refs and called accessors",
+        report: null,
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `import { Show as When } from "solid-js";
+
+declare const user: () => string | undefined;
+
+export const View = () => {
+    return (
+        <When when={user()} keyed={false}>
+            <p />
+        </When>
+    );
+};
+`,
+        fix: "<When when={user()} >",
+        name: "an aliased Show with keyed={false}",
+        report: "`keyed={false}` is already the default for `<When>`. Fix: remove it.",
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { For } from "solid-js";
+
+declare const items: () => string[];
+
+export const View = () => {
+    return (
+        <For each={items()} keyed={false}>
+            {(item) => <p>{item()}</p>}
+        </For>
+    );
+};
+`,
+        name: "a non-default keyed",
+        report: null,
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { Show } from "solid-js";
+
+declare const user: () => string | undefined;
+
+export const View = () => {
+    const Show = (props: { keyed?: boolean; when: unknown }) => <p>{String(props.when)}</p>;
+    return <Show when={user()} keyed={false} />;
+};
+`,
+        name: "a local component that shadows Solid's import",
+        report: null,
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { action, createOptimisticStore } from "solid-js";
+
+declare function saveTodo(title: string): Promise<{ id: string }>;
+
+const [todos, setTodos] = createOptimisticStore<{ id: string }[]>([]);
+
+export const addTodo = action(async function* (title: string) {
+    const saved = await saveTodo(title);
+    setTodos((draft) => {
+        draft.push(saved);
+    });
+});
+export const count = () => todos.length;
+`,
+        fix: "const saved = await saveTodo(title); yield;",
+        name: "a store write right after the await",
+        report: "Code after this `await` runs outside the action's transaction. Fix: put a bare `yield;` right after the statement",
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action } from "solid-js";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = action(async function* (title: string) {
+    setLast(await saveTodo(title));
+    yield;
+});
+`,
+        fix: "setLast(await saveTodo(title));\n    yield;",
+        name: "a write that takes the awaited value, no fix",
+        report: "Code after this `await` runs outside the action's transaction.",
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action as act } from "solid-js";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = act(async function* (title: string) {
+    const id = await saveTodo(title);
+    yield;
+    setLast(id);
+    const again = yield await saveTodo(id);
+    setLast(String(again));
+});
+`,
+        name: "a bare yield after the await and a yielded await",
+        report: null,
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { action } from "./my_actions";
+
+declare function saveTodo(title: string): Promise<string>;
+declare function setLast(id: string): void;
+
+export const addTodo = action(async function* (title: string) {
+    setLast(await saveTodo(title));
+});
+`,
+        name: "an action from another module",
+        report: null,
+        ruleId: "action-yield-after-await"
+    }),
+    Object.freeze({
+        code: `import { equalFn } from "solid-js";
+
+export const same = equalFn(1, 1);
+export const helpers = { equalFn };
+export { equalFn };
+`,
+        fix: [
+            'import { isEqual } from "solid-js";',
+            "export const same = isEqual(1, 1);",
+            "export const helpers = { equalFn: isEqual };",
+            "export { isEqual as equalFn };"
+        ],
+        name: "a rename keeps shorthand keys and export names",
+        report: "`equalFn` was renamed to `isEqual` in Solid 2.0",
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { equalFn } from "solid-js";
+
+export const same = equalFn(1, 1);
+export { type equalFn };
+`,
+        fix: "export { type isEqual as equalFn };",
+        name: "a rename keeps a type-only export specifier",
+        report: "`equalFn` was renamed to `isEqual` in Solid 2.0",
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { equalFn } from "solid-js";
+
+export const check = (isEqual: boolean) => isEqual && equalFn(1, 2);
+`,
+        fix: [
+            'import { isEqual as equalFn } from "solid-js";',
+            "isEqual && equalFn(1, 2)"
+        ],
+        name: "a rename whose new name is taken keeps the old local name",
+        report: "`equalFn` was renamed to `isEqual` in Solid 2.0",
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { batch } from "solid-js";
+
+export const run = (fn: () => void) => batch(fn);
+`,
+        name: "a changed rename as a suggestion",
+        report: "`batch` was replaced by `flush` in Solid 2.0",
+        ruleId: "removed-api",
+        suggestion: [
+            'import { flush } from "solid-js";',
+            "export const run = (fn: () => void) => flush(fn);"
+        ]
+    }),
+    Object.freeze({
+        code: `import { mergeProps } from "@solidjs/web";
+
+export const withDefaults = (props: { title?: string }) =>
+    mergeProps({ title: "Home" }, props);
+`,
+        name: "mergeProps from @solidjs/web, which has no merge",
+        report: "`mergeProps` was replaced by `merge` in Solid 2.0",
+        ruleId: "removed-api",
+        suggestion: null
+    }),
+    Object.freeze({
+        code: `import { snapshot } from "solid-js/store";
+
+export const copy = snapshot;
+`,
+        fix: 'import { snapshot } from "solid-js";',
+        name: "snapshot from solid-js/store",
+        report: '"solid-js/store" no longer exists in Solid 2.0; `snapshot` is exported from "solid-js".',
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import type { SetStoreFunction } from "solid-js/store";
+
+export type Setter = SetStoreFunction<{ count: number }>;
+`,
+        fix: null,
+        name: "a 1.x store type solid-js does not export",
+        report: '"solid-js/store" no longer exists in Solid 2.0, so this import is a build error. Fix: import the store APIs from "solid-js"; it does not export `SetStoreFunction`, so rewrite the code that uses it.',
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import * as Store from "solid-js/store";
+
+export const make = Store.createStore;
+`,
+        name: "a namespace import of solid-js/store",
+        report: 'Fix: import the store APIs from "solid-js".',
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { createContext } from "solid-js";
+
+export const View = (createContext: (value: number) => { Provider: () => null }) => {
+    const Local = createContext(1);
+    return <Local.Provider />;
+};
+`,
+        fix: null,
+        name: "a local createContext that shadows Solid's import",
+        report: null,
+        ruleId: "removed-api"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+const pair = (value: string): [string] => [value];
+
+export const View = () => {
+    const read = (createSignal: typeof pair) => {
+        const [text] = createSignal("hi");
+        return <div title={text} />;
+    };
+    const [count] = createSignal(0);
+    return <p title={String(count())}>{read(pair)}</p>;
+};
+`,
+        name: "a local createSignal that shadows Solid's import",
+        report: null,
+        ruleId: "no-accessor-as-prop"
+    }),
+    Object.freeze({
+        code: `import { createDeferred, createSignal } from "solid-js";
+
+export const View = () => {
+    const [query] = createSignal("");
+    const late = createDeferred(() => query());
+    return <input value={late} />;
+};
+`,
+        name: "a createDeferred accessor",
+        report: "'value' expects a value, but 'late' is a signal accessor.",
+        ruleId: "no-accessor-as-prop",
+        suggestion: "<input value={late()} />"
+    }),
+    Object.freeze({
+        code: `import { Show } from "solid-js";
+
+declare const user: () => string | undefined;
+
+export const View = (props: { keyed?: boolean }) => {
+    return <Show {...props} when={user()} keyed={false} />;
+};
+`,
+        fix: "<Show {...props} when={user()} keyed={false} />",
+        name: "keyed after a spread overrides it",
+        report: null,
+        ruleId: "no-restated-default-options"
+    }),
+    Object.freeze({
+        code: `import { createSignal } from "solid-js";
+
+export const View = () => {
+    const [count] = createSignal(0);
+    return <div class={"btn " + (count() ? "has-items" : "")} />;
+};
+`,
+        name: "a count as the condition",
+        report: 'Fix: `class={["btn", { "has-items": count() }]}`.',
+        ruleId: "prefer-structured-class",
+        suggestion: '<div class={["btn", { "has-items": count() }]} />'
+    }),
+    Object.freeze({
+        code: `declare const a: () => boolean;
+declare const b: () => boolean;
+
+export const View = () => {
+    return <div class={"btn primary " + (a() || b() ? "on" : "")} />;
+};
+`,
+        name: "an || condition and two base classes",
+        report: "prefer-structured-class",
+        ruleId: "prefer-structured-class",
+        suggestion: '<div class={["btn", "primary", { on: a() || b() }]} />'
+    }),
+    Object.freeze({
+        code: `declare const active: () => boolean;
+
+export const View = () => {
+    return <div class={"btn-" + (active() ? "on" : "")} />;
+};
+`,
+        name: "a class built across the concatenation",
+        report: 'Fix: `class={["btn", { active: active() }]}`.',
+        ruleId: "prefer-structured-class",
+        suggestion: null
+    }),
+    Object.freeze({
+        code: `export function Poller(): () => void {
+    const timer = setInterval(() => console.log("poll"), 1000);
+    return () => clearInterval(timer);
+}
+`,
+        name: "a PascalCase factory without JSX",
+        report: null,
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `declare function toast(content: unknown): void;
+
+export const Save = () => {
+    return (
+        <button
+            onClick={() => {
+                toast(<span>saved</span>);
+                setTimeout(() => toast(null), 3000);
+            }}
+        >
+            save
+        </button>
+    );
+};
+`,
+        name: "a handler that creates JSX",
+        report: null,
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `import { onSettled } from "solid-js";
+import { render } from "@solidjs/web";
+
+export const Hotkeys = () => {
+    onSettled(() => {
+        const onKey = () => render(() => <p>key</p>, document.body);
+        window.addEventListener("keydown", onKey);
+        const help = <p>help</p>;
+        return () => window.removeEventListener("keydown", onKey);
+    });
+    return <p>hotkeys</p>;
+};
+`,
+        name: "an onSettled callback with JSX",
+        report: null,
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `declare const on: () => boolean;
+
+export const Clock = () => {
+    const timer = setInterval(() => console.log("tick"), 1000);
+    if (on()) {
+        return <button onClick={() => clearInterval(timer)}>stop</button>;
+    }
+    return null;
+};
+`,
+        name: "a component with JSX only in a nested return",
+        report: "`setInterval` in the component body runs during setup",
+        ruleId: "prefer-onSettled-for-side-effects"
+    }),
+    Object.freeze({
+        code: `import { createStore } from "solid-js";
+
+export const Table = (props: { sort: "asc" | "desc" }) => {
+    const [store] = createStore({
+        handlers: { asc: () => "up", desc: () => "down" }
+    });
+    return <p>{store.handlers[props.sort]()}</p>;
+};
+`,
+        name: "a computed member call",
+        report: null,
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `import { createStore } from "solid-js";
+
+export const Todos = () => {
+    const [todos] = createStore<{ items?: string[] }>({ items: [] });
+    return <button onClick={() => todos.items!.push("x")}>add</button>;
+};
+`,
+        name: "a mutation through a non-null assertion",
+        report: "Fix: mutate the draft inside the setter",
+        ruleId: "no-store-mutation-outside-setter"
+    }),
+    Object.freeze({
+        code: `export const View = () => {
+    return <div draggable spellcheck={false} />;
+};
+`,
+        fix: '<div draggable="true" spellcheck="false" />',
+        name: "boolean literals and a bare attribute",
+        report: "`draggable` is an enumerated attribute",
+        ruleId: "no-boolean-enumerated-attribute"
+    }),
+    Object.freeze({
+        code: `declare const open: () => boolean;
+
+export const View = () => {
+    return <button aria-expanded={!open()} />;
+};
+`,
+        fix: null,
+        name: "a boolean expression as a suggestion",
+        report: "`aria-expanded` is an enumerated attribute",
+        ruleId: "no-boolean-enumerated-attribute",
+        suggestion: '<button aria-expanded={!open() ? "true" : "false"} />'
+    })
+]);
+
 export {
     filenameCases,
     functionSizeCases,
@@ -1326,9 +2130,11 @@ export {
     noDestructureFixCases,
     preferArrowDiagnosticCases,
     preferArrowFixCases,
+    portedRuleCases,
     preferShowCases,
     refFixCases,
     refSilentCases,
     ruleCases,
+    silentRuleCases,
     unassignedReportingCases
 };

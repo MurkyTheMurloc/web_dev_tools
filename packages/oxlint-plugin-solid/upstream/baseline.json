@@ -1,4 +1,16 @@
 {
+    "action-yield-after-await": {
+        "falsePositive": [],
+        "fix": [
+            "invalid:action-yield-after-await.test.ts:114",
+            "invalid:action-yield-after-await.test.ts:139"
+        ],
+        "missed": [
+            "invalid:action-yield-after-await.test.ts:114",
+            "invalid:action-yield-after-await.test.ts:139"
+        ],
+        "parseError": []
+    },
     "components-return-once": {
         "falsePositive": [],
         "fix": [],
@@ -57,7 +69,19 @@
         "missed": [],
         "parseError": []
     },
+    "no-accessor-as-prop": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "no-array-handlers": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
+    "no-boolean-enumerated-attribute": {
         "falsePositive": [],
         "fix": [],
         "missed": [],
@@ -132,7 +156,19 @@
         "missed": [],
         "parseError": []
     },
+    "no-restated-default-options": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "no-single-arg-create-effect": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
+    "no-store-mutation-outside-setter": {
         "falsePositive": [],
         "fix": [],
         "missed": [],
@@ -163,6 +199,12 @@
         "missed": [],
         "parseError": []
     },
+    "no-unused-signal": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": ["invalid:no-unused-signal.test.ts:178"],
+        "parseError": []
+    },
     "no-write-in-pure-computation": {
         "falsePositive": [],
         "fix": [],
@@ -191,6 +233,12 @@
         "missed": [],
         "parseError": []
     },
+    "prefer-onSettled-for-side-effects": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": [],
+        "parseError": []
+    },
     "prefer-show": {
         "falsePositive": [],
         "fix": [
@@ -199,6 +247,12 @@
             "invalid:prefer-show.test.ts:60"
         ],
         "missed": [],
+        "parseError": []
+    },
+    "prefer-structured-class": {
+        "falsePositive": [],
+        "fix": [],
+        "missed": ["invalid:prefer-structured-class.test.ts:42"],
         "parseError": []
     },
     "reactivity": {
@@ -225,6 +279,15 @@
             "invalid:reactivity.test.ts:1450",
             "invalid:reactivity.test.ts:1462",
             "invalid:reactivity.test.ts:1569"
+        ],
+        "parseError": []
+    },
+    "removed-api": {
+        "falsePositive": [],
+        "fix": ["invalid:removed-api.test.ts:270"],
+        "missed": [
+            "invalid:removed-api.test.ts:270",
+            "invalid:removed-api.test.ts:275"
         ],
         "parseError": []
     },

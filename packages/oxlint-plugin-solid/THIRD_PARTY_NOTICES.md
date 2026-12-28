@@ -7,18 +7,26 @@ https://github.com/solidjs-community/eslint-plugin-solid
 Most rules of this package are ports of rules from eslint-plugin-solid,
 rewritten as plain JavaScript on the Oxlint AST (the original port is the 0.14.5
 state, see `meta.version` in `src/index.mjs`; `validate-jsx-nesting` was ported
-again from 0.20.0, `reactivity` and `no-unassigned-vars` from 0.20.1).
+again from 0.20.0, `reactivity` and `no-unassigned-vars` from 0.20.1;
+`action-yield-after-await`, `no-accessor-as-prop`,
+`no-boolean-enumerated-attribute`, `no-restated-default-options`,
+`no-store-mutation-outside-setter`, `no-unused-signal`,
+`prefer-onSettled-for-side-effects`, `prefer-structured-class` and
+`removed-api` were added from 0.20.1).
 `upstream/cases.json` holds its test cases at commit d3e946c (0.20.1); the
 package does not ship it. The rules, the helpers they share and those test cases
 are covered by its licence:
 
-- `components-return-once`, `event-handlers`, `imports`,
-  `jsx-no-duplicate-props`, `jsx-no-script-url`, `jsx-no-undef`,
-  `jsx-uses-vars`, `no-array-handlers`, `no-destructure`, `no-innerhtml`,
+- `action-yield-after-await`, `components-return-once`, `event-handlers`,
+  `imports`, `jsx-no-duplicate-props`, `jsx-no-script-url`, `jsx-no-undef`,
+  `jsx-uses-vars`, `no-accessor-as-prop`, `no-array-handlers`,
+  `no-boolean-enumerated-attribute`, `no-destructure`, `no-innerhtml`,
   `no-proxy-apis`, `no-react-deps`, `no-react-specific-props`,
-  `no-unassigned-vars`, `no-unknown-namespaces`, `prefer-for`, `prefer-show`,
-  `reactivity`, `self-closing-comp`, `style-prop`, `validate-jsx-nesting`
-  (`src/rules/`)
+  `no-restated-default-options`, `no-store-mutation-outside-setter`,
+  `no-unassigned-vars`, `no-unknown-namespaces`, `no-unused-signal`,
+  `prefer-for`, `prefer-onSettled-for-side-effects`, `prefer-show`,
+  `prefer-structured-class`, `reactivity`, `removed-api`, `self-closing-comp`,
+  `style-prop`, `validate-jsx-nesting` (`src/rules/`)
 - `prefer-class-object`, derived from the upstream rule `prefer-classlist`
 - the helpers in `src/utils.mjs` and `src/compat.mjs`
 

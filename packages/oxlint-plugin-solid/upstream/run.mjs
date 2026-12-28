@@ -27,31 +27,50 @@ export const BASELINE_PATH = join(PACKAGE_DIR, "upstream/baseline.json");
 
 // Our rule name -> upstream rule name, for every rule both plugins have.
 // jsx-uses-vars is left out: upstream tests it through core no-unused-vars.
+// prefer-structured-class misses upstream's cases whose only dynamic part is a
+// call (`btn-${kind()}`, `"btn " + kind()`) on purpose: they pick one class
+// from a value, and only toggling (a conditional, `&&`/`||`) is reported.
+// removed-api's classList cases are missed on purpose: prefer-class-object
+// reports (and fixes) `classList`, and two rules never report one thing.
 // reactivity's "missed" cases include upstream's read-after-await and
 // single-function createEffect cases on purpose: reactive-async and
 // no-single-arg-create-effect report those, so reactivity does not.
+// no-unused-signal misses upstream's settings.solid.moduleSources case on
+// purpose: only Solid 2.0's own packages count as Solid.
+// action-yield-after-await misses the two cases that import `action` from
+// "my-renderer" through `settings.solid.moduleSources`: the plugin assumes
+// Solid 2.0 and only knows solid-js and @solidjs/*, no other module sources.
 export const RULE_PAIRS = {
+    "action-yield-after-await": "action-yield-after-await",
     "components-return-once": "components-return-once",
     "event-handlers": "event-handlers",
     imports: "imports",
     "jsx-no-duplicate-props": "jsx-no-duplicate-props",
     "jsx-no-script-url": "jsx-no-script-url",
     "jsx-no-undef": "jsx-no-undef",
+    "no-accessor-as-prop": "no-accessor-as-prop",
     "no-array-handlers": "no-array-handlers",
+    "no-boolean-enumerated-attribute": "no-boolean-enumerated-attribute",
     "no-destructure": "no-destructure",
     "no-innerhtml": "no-innerhtml",
     "no-module-scope-reactive-primitive": "no-module-scope-reactive-primitive",
     "no-proxy-apis": "no-proxy-apis",
     "no-react-deps": "no-react-deps",
     "no-react-specific-props": "no-react-specific-props",
+    "no-restated-default-options": "no-restated-default-options",
     "no-single-arg-create-effect": "no-single-arg-create-effect",
+    "no-store-mutation-outside-setter": "no-store-mutation-outside-setter",
     "no-unassigned-vars": "no-unassigned-vars",
     "no-unknown-namespaces": "no-unknown-namespaces",
+    "no-unused-signal": "no-unused-signal",
     "no-write-in-pure-computation": "no-write-in-pure-computation",
     "prefer-class-object": "prefer-classlist",
     "prefer-for": "prefer-for",
+    "prefer-onSettled-for-side-effects": "prefer-onSettled-for-side-effects",
     "prefer-show": "prefer-show",
+    "prefer-structured-class": "prefer-structured-class",
     reactivity: "reactivity",
+    "removed-api": "removed-api",
     "self-closing-comp": "self-closing-comp",
     "style-prop": "style-prop",
     "validate-jsx-nesting": "validate-jsx-nesting"

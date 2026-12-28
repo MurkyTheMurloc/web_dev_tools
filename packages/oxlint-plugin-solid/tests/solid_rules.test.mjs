@@ -29,10 +29,12 @@ import {
     preferArrowDiagnosticCases,
     preferArrowFixCases,
     preferDestructuringSilentCase,
+    portedRuleCases,
     preferShowCases,
     refFixCases,
     refSilentCases,
     ruleCases,
+    silentRuleCases,
     unassignedReportingCases
 } from "./rule_cases.mjs";
 
@@ -134,6 +136,18 @@ function registerPreferArrowDiagnosticTests() {
     });
 }
 
+function registerSilentRuleTests() {
+    silentRuleCases.forEach((silentCase) => {
+        test(`${silentCase.ruleId}: leaves ${silentCase.name} alone`, async () => {
+            const result = await harness.lint(silentCase.code, {
+                rules: { [`solid/${silentCase.ruleId}`]: "error" }
+            });
+
+            expect(result.output).not.toContain(`solid(${silentCase.ruleId})`);
+        });
+    });
+}
+
 function registerPreferDestructuringSilentTest() {
     test("prefer-destructuring: stays silent on props and stores", async () => {
         const result = await harness.lint(preferDestructuringSilentCase.code);
@@ -157,6 +171,17 @@ function registerRuleDiagnosticsTests() {
                 expect(result.output).toContain(ruleCase.message);
             }
         });
+        if (ruleCase.suggestion !== undefined) {
+            test(`--fix-suggestions on ${ruleCase.ruleId}`, async () => {
+                const result = await harness.lint(ruleCase.code, {
+                    fileName: ruleCase.fileName,
+                    flags: ["--fix-suggestions"],
+                    rules: ruleCase.rules
+                });
+
+                expect(result.source).toContain(ruleCase.suggestion);
+            });
+        }
     });
 }
 
@@ -417,6 +442,51 @@ function registerReactivityScopeTests() {
     });
 }
 
+// `expected` null: the run leaves the source unchanged; else one fragment or
+// a list of them.
+function expectSource(source, code, expected) {
+    if (expected === null) {
+        expect(source).toBe(code);
+        return;
+    }
+    for (const fragment of [expected].flat()) {
+        expect(source).toContain(fragment);
+    }
+}
+
+function registerPortedRuleTests() {
+    portedRuleCases.forEach((portedCase) => {
+        const { code, name, report, ruleId } = portedCase;
+        const rules = { [`solid/${ruleId}`]: "error" };
+        test(`${ruleId}: ${name}`, async () => {
+            const result = await harness.lint(code, { rules });
+
+            if (report === null) {
+                expect(result.output).not.toContain(`solid(${ruleId})`);
+            } else {
+                expect(result.output).toContain(report);
+            }
+        });
+        if (portedCase.fix !== undefined) {
+            test(`${ruleId}: --fix on ${name}`, async () => {
+                const result = await harness.lint(code, { fix: true, rules });
+
+                expectSource(result.source, code, portedCase.fix);
+            });
+        }
+        if (portedCase.suggestion !== undefined) {
+            test(`${ruleId}: --fix-suggestions on ${name}`, async () => {
+                const result = await harness.lint(code, {
+                    flags: ["--fix-suggestions"],
+                    rules
+                });
+
+                expectSource(result.source, code, portedCase.suggestion);
+            });
+        }
+    });
+}
+
 describe("oxlint-plugin-solid", () => {
     beforeAll(async () => {
         harness = await createLintHarness();
@@ -442,6 +512,7 @@ describe("oxlint-plugin-solid", () => {
     });
 
     registerRuleDiagnosticsTests();
+    registerSilentRuleTests();
     registerPreferDestructuringSilentTest();
     registerFilenameTests();
     registerFunctionSizeTests();
@@ -453,6 +524,7 @@ describe("oxlint-plugin-solid", () => {
     registerReactivityScopeTests();
     registerImportsRuleTests();
     registerNoDestructureSilentTests();
+    registerPortedRuleTests();
 
     // All cases write into one temp project. Two paths that differ only in
     // case are one file on macOS but two on Linux, where TypeScript then
