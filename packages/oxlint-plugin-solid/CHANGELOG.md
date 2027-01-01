@@ -1,5 +1,50 @@
 # @murky-web/oxlint-plugin-solid
 
+## 1.8.0
+
+### Minor Changes
+
+- 5bab8c0: Add `solid/no-store-mutation-outside-setter` from eslint-plugin-solid 0.20.1: it
+  reports writes to a store's or projection's read proxy (`store.count++`,
+  `store.items.push(x)`), which Solid drops silently, and also covers
+  `createOptimisticStore`.
+
+  Add `solid/prefer-onSettled-for-side-effects` from eslint-plugin-solid 0.20.1:
+  it reports timers, `window`/`document` listeners and observers started directly
+  in a component body, which runs during setup and on the server, and points to
+  `onSettled`.
+
+  Add `solid/no-unused-signal` from eslint-plugin-solid 0.20.1: it reports signal,
+  store and optimistic tuples whose setter is never called (with a suggestion to
+  turn a literal signal into a constant accessor) or whose value is never read,
+  and also covers `createOptimisticStore`.
+
+- 64a3cb8: New rule `solid/no-accessor-as-prop` (ported from eslint-plugin-solid 0.20.1):
+  reports an uncalled signal accessor or other function passed as a value
+  attribute of a DOM element, with a suggestion to call it.
+
+  New rule `solid/no-restated-default-options` (ported from eslint-plugin-solid
+  0.20.1): reports and removes a `keyed` prop on `<For>`, `<Show>` or `<Match>`
+  that only restates the default.
+
+  New rule `solid/action-yield-after-await` (ported from eslint-plugin-solid
+  0.20.1): reports an `await` in an `action` generator that is not followed by a
+  bare `yield;`, and inserts it where that is safe.
+
+- 62fbdd7: Add `solid/no-boolean-enumerated-attribute` from eslint-plugin-solid 0.20.1: it
+  reports boolean values on enumerated attributes such as `draggable` and
+  `aria-expanded`, where `false` removes the attribute instead of writing
+  `"false"`.
+
+  Add `solid/prefer-structured-class` from eslint-plugin-solid 0.20.1: it reports
+  class strings built by hand on `class` and points to the array/object forms
+  Solid 2.0 accepts.
+
+  Add `solid/removed-api` from eslint-plugin-solid 0.20.1: it reports Solid 1.x
+  APIs that Solid 2.0 removed or renamed (`createResource`, `onMount`, `Suspense`,
+  `solid-js/web`, `solid-js/store`, `Context.Provider` and more) and names the 2.0
+  replacement, with a fix where the rename is safe.
+
 ## 1.7.0
 
 ### Minor Changes
